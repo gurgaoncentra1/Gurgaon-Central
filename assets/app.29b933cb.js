@@ -464,12 +464,33 @@ var MAPIMG=(ROOT+'assets/img/9340bbc8abd4.webp');
 var MW=1300,MH=676;
 var OFF={abp:[14,-10],leisure:[-22,-12],ambience:[16,-8],galleria:[18,-6],museo:[-18,6],sevenbarrel:[6,14],hkb:[-10,0],banjara:[10,0],gandhiji:[14,10],cyberfood:[14,-6],galfood:[4,16],delhiheights:[-8,12],beercafe:[12,16],huda:[20,10],mgf:[7,-3],airia:[13,14],ardee:[6,-14],goodearth:[10,13],courtyard:[-5,-19],qutub:[7,-9],burma:[-23,-17],comorin:[22,17],dighent:[-8,-13],roots:[2,-12],pianoman:[8,27],carnatic:[10,-25],como:[-3,28],greenr:[10,-1],grillroom:[-4,-8],gunsalute:[0,-28],chowman:[17,22],dasa:[2,13],grills:[-14,-12],shriram:[-12,-8]};
 function pinXY(p){var o=OFF[p.id]||[0,0];return {x:408+(p.lng-76.824)*1426+o[0],y:283+(28.4466-p.lat)*1665+o[1]}}
+var GLYPH={
+ shop:'<path d="M-5.5 -30h11l1.2 9.5h-13.4z" fill="'+P+'"/><path d="M-2.6 -30a2.6 2.6 0 0 1 5.2 0" fill="none" stroke="'+P+'" stroke-width="1.6" stroke-linecap="round"/>',
+ food:'<path d="M-5.2 -33v3.6a2.2 2.2 0 0 0 4.4 0V-33M-3 -33v12" fill="none" stroke="'+P+'" stroke-width="1.7" stroke-linecap="round"/><path d="M3.2 -33c3 1.4 3.2 6 .4 8.4v4" fill="'+P+'" stroke="'+P+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+ culture:'<path d="M-7 -29.5L0 -34l7 4.5z" fill="'+P+'"/><path d="M-5 -28v5M-1.7 -28v5M1.7 -28v5M5 -28v5" stroke="'+P+'" stroke-width="1.8" stroke-linecap="round"/><path d="M-7 -21.5h14" stroke="'+P+'" stroke-width="2" stroke-linecap="round"/>',
+ nature:'<path d="M-5.5 -22.5C-6 -30 -1 -33.5 6 -32.5C6.5 -26 3 -21.5 -5.5 -22.5z" fill="'+P+'"/><path d="M-5 -22.5L2 -29" stroke="'+CATS.nature.c+'" stroke-width="1.4" stroke-linecap="round"/>'};
+var PHOTO_POOL=null;
+function normN(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim()}
+var PHOTO_ALIAS={cyberfood:'cyber hub',galfood:'galleria',sec14:'sector 14 market',gandhiji:'sadar bazaar',pianoman:'piano man',sheetla:'sheetla mata',htm:'heritage transport',sultanpur:'sultanpur',bhondsi:'bhondsi',abp:'aravalli biodiversity',leisure:'leisure valley',damdama:'damdama',delhiheights:'delhi heights',beercafe:'beer cafe',roots:'roots'};
+function photoFor(p){
+ if(!PHOTO_POOL){PHOTO_POOL=[];[[SHOPS,'name'],[FOOD,'title'],[GEMS,'title']].forEach(function(a){a[0].forEach(function(o){if(o&&o.img&&o[a[1]])PHOTO_POOL.push({n:normN(o[a[1]]),img:o.img,alt:o.imgAlt||''})})})}
+ var keys=[normN(p.name)];if(PHOTO_ALIAS[p.id])keys.push(PHOTO_ALIAS[p.id]);
+ for(var k=0;k<keys.length;k++)for(var i=0;i<PHOTO_POOL.length;i++){var n=PHOTO_POOL[i].n;if(n===keys[k]||n.indexOf(keys[k])>-1||(keys[k].indexOf(n)>-1&&n.length>5))return PHOTO_POOL[i]}
+ return null}
+var TRAILS=[
+ {id:'heritage',name:'Old Gurgaon heritage',blurb:'From the lanes of Sadar Bazaar to a Mughal-era stepwell and a transport museum. Go slow and bring a camera.',stops:['sadar','sheetla','baoli','htm']},
+ {id:'foodie',name:'Foodie crawl',blurb:'A snack-to-supper run from Sector 14 chaat to Cyber Hub, with a brewpub in the middle.',stops:['sec14','roots','galfood','sevenbarrel','cyberfood']},
+ {id:'green',name:'Green escape',blurb:'Birds, lakes and Aravalli trails. Leave the glass towers behind for a day.',stops:['sultanpur','leisure','abp','bhondsi','damdama']},
+ {id:'malls',name:'Mall hop',blurb:'Five malls, north to south along the main road, for a proper air-conditioned day.',stops:['ambience','mgf','ardee','goodearth','airia']}];
 function mapSection(){
  var f=[['all','All'],['shop','Shopping'],['food','Food'],['culture','Museums & heritage'],['nature','Nature']];
- var pins=PINS.map(function(p){var q=pinXY(p),col=CATS[p.cat].c;return '<button class="pin" type="button" data-id="'+p.id+'" data-cat="'+p.cat+'" aria-pressed="false" aria-label="'+esc(p.name)+'" style="left:'+q.x.toFixed(1)+'px;top:'+q.y.toFixed(1)+'px"><svg viewBox="-15 -42 30 42" aria-hidden="true"><path d="M0 0C-9 -12 -15 -18 -15 -27A15 15 0 1 1 15 -27C15 -18 9 -12 0 0Z" fill="'+col+'" stroke="'+I+'" stroke-width="3" stroke-linejoin="round"/><circle cy="-27" r="5" fill="'+P+'"/></svg><span class="pn">'+esc(p.name)+'</span></button>'}).join('');
- return '<section class="wrap section" id="map-section"><h2 class="sub">Gurgaon on the map</h2><p class="lede">Gurgaon is part glass towers, part old bazaar, with museums and pockets of green tucked in between, so it helps to see it laid out. Every pin here is a place from this guide. Zoom in, drag the map around and tap a pin to find out what to do there.</p><ul class="chips" id="map-filters" aria-label="Filter map pins">'+f.map(function(x,i){return '<li><button class="chip-btn" type="button" data-f="'+x[0]+'" aria-pressed="'+(i===0)+'">'+esc(x[1])+'</button></li>'}).join('')+'</ul><div class="map-wrap"><div class="map-box"><div class="mv" id="mv" tabindex="0" role="application" aria-label="Interactive map of Gurgaon. Drag to pan. Use the plus and minus buttons or the arrow keys to move and zoom."><div class="stage" id="stage"><img src="'+MAPIMG+'" width="1300" height="676" alt="" draggable="false">'+pins+'</div></div><div class="zc"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset the map view">↺</button></div><p class="zh">Drag to pan · pinch or Ctrl + scroll to zoom</p></div><aside class="map-panel" id="map-panel" aria-live="polite"></aside></div><p class="note">Map data ©2026 Google. Pins are approximate, so use Open in Maps for the exact spot.</p></section>'}
+ var pins=PINS.map(function(p,n){var q=pinXY(p),col=CATS[p.cat].c,ph=photoFor(p);return '<button class="pin" type="button" data-id="'+p.id+'" data-cat="'+p.cat+'" aria-pressed="false" aria-label="'+esc(p.name)+'" style="left:'+q.x.toFixed(1)+'px;top:'+q.y.toFixed(1)+'px;--d:'+(n*.03).toFixed(2)+'s"><svg viewBox="-15 -42 30 42" aria-hidden="true"><path d="M0 0C-9 -12 -15 -18 -15 -27A15 15 0 1 1 15 -27C15 -18 9 -12 0 0Z" fill="'+col+'" stroke="'+I+'" stroke-width="3" stroke-linejoin="round"/>'+GLYPH[p.cat]+'</svg><span class="pn">'+(ph?'<img src="'+ph.img+'" alt="" width="46" height="46" loading="lazy" decoding="async">':'')+'<span class="pt"><b>'+esc(p.name)+'</b><i>'+esc(CATS[p.cat].n)+'</i></span></span></button>'}).join('');
+ return '<section class="wrap section" id="map-section"><h2 class="sub">Gurgaon on the map</h2><p class="lede">Gurgaon is part glass towers, part old bazaar, with museums and pockets of green tucked in between, so it helps to see it laid out. Every pin here is a place from this guide. Search for a place, follow a trail, hit Surprise me, or just drag the map around and tap a pin to find out what to do there.</p><div class="map-tools"><div class="map-search"><input id="map-q" type="search" placeholder="Search places, e.g. Galleria, lake, momos" autocomplete="off" aria-label="Search places on the map" aria-controls="map-res"><ul class="map-res" id="map-res" hidden></ul></div><button class="btn light" id="map-surprise" type="button">Surprise me</button></div><ul class="chips" id="map-filters" aria-label="Filter map pins">'+f.map(function(x,i){return '<li><button class="chip-btn" type="button" data-f="'+x[0]+'" aria-pressed="'+(i===0)+'">'+esc(x[1])+'</button></li>'}).join('')+'</ul><ul class="chips trails" id="map-trails" aria-label="Trails"><li class="chip-label">Trails</li>'+TRAILS.map(function(t){return '<li><button class="chip-btn" type="button" data-t="'+t.id+'" aria-pressed="false">'+esc(t.name)+'</button></li>'}).join('')+'</ul><div class="map-wrap"><div class="map-box"><div class="mv" id="mv" tabindex="0" role="application" aria-label="Interactive map of Gurgaon. Drag to pan. Use the plus and minus buttons or the arrow keys to move and zoom."><div class="stage" id="stage"><img src="'+MAPIMG+'" width="1300" height="676" alt="" draggable="false"><svg class="route" viewBox="0 0 1300 676" width="1300" height="676" aria-hidden="true"><path id="route-p" d=""/></svg>'+pins+'</div></div><div class="zc"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="reset" aria-label="Reset the map view">↺</button></div><p class="zh">Drag to pan · pinch or Ctrl + scroll to zoom</p></div><aside class="map-panel" id="map-panel" aria-live="polite"></aside></div><p class="note">Map data ©2026 Google. Pins are approximate, so use Open in Maps for the exact spot.</p></section>'}
 function panelHome(){return '<span class="sticker">Pick a pin</span><h3>Where to next?</h3><p class="meta">Select a pin on the map to see what to do there.</p><ul class="legend">'+Object.keys(CATS).map(function(k){return '<li><span class="dot" style="background:'+CATS[k].c+'"></span>'+esc(CATS[k].n)+'</li>'}).join('')+'</ul>'}
-function panelPin(p){var c=CATS[p.cat];return '<span class="tag" style="background:'+c.c+';color:'+(p.cat==='events'||p.cat==='food'?P:I)+'">'+esc(c.n)+'</span><h3>'+esc(p.name)+'</h3><p class="meta">'+esc(p.area)+'</p><p class="addr">What to do here</p><ul class="steps">'+p.todo.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul><div class="panel-links"><a class="more" href="'+maps(p.q)+'" target="_blank" rel="noopener">Open in Maps →</a><a class="more alt" href="#'+c.page+'">'+esc(c.more)+'</a></div>'}
+function panelPin(p,tc){var c=CATS[p.cat],ph=photoFor(p),n=tc?tc.t.stops.length:0;
+ var nav=tc?'<div class="trail-nav"><button class="btn light" type="button" data-act="prev"'+(tc.n===0?' disabled':'')+'>← Back</button><button class="btn" type="button" data-act="'+(tc.n===n-1?'end':'next')+'">'+(tc.n===n-1?'Finish trail':'Next stop →')+'</button></div>':'';
+ return (tc?'<span class="sticker">Stop '+(tc.n+1)+' of '+n+' · '+esc(tc.t.name)+'</span>':'')+(ph?'<img class="pimg" src="'+ph.img+'" alt="'+esc(ph.alt)+'" width="640" height="360" loading="lazy" decoding="async">':'')+'<span class="tag" style="background:'+c.c+';color:'+(p.cat==='events'||p.cat==='food'?P:I)+'">'+esc(c.n)+'</span><h3>'+esc(p.name)+'</h3><p class="meta">'+esc(p.area)+'</p><p class="addr">What to do here</p><ul class="steps">'+p.todo.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul><div class="panel-links"><a class="more" href="'+maps(p.q)+'" target="_blank" rel="noopener">Open in Maps →</a><a class="more alt" href="#'+c.page+'">'+esc(c.more)+'</a></div>'+nav}
+function panelTrail(t){var by={};PINS.forEach(function(x){by[x.id]=x});return '<span class="sticker">Trail · '+t.stops.length+' stops</span><h3>'+esc(t.name)+'</h3><p class="meta">'+esc(t.blurb)+'</p><ol class="trail-list">'+t.stops.map(function(id,k){return '<li><button type="button" data-go="'+k+'"><span class="tn">'+(k+1)+'</span>'+esc(by[id].name)+'</button></li>'}).join('')+'</ol><div class="trail-nav"><button class="btn" type="button" data-act="start">Start the trail →</button><button class="btn light" type="button" data-act="end">Close</button></div><p class="note">The dotted line is a rough sketch between stops, not driving directions. Use Open in Maps for each stop.</p>'}
 function initMap(){
  var mv=document.getElementById('mv');if(!mv)return;
  var stage=document.getElementById('stage'),panelEl=document.getElementById('map-panel'),filters=document.getElementById('map-filters'),box=mv.parentNode;
@@ -493,10 +514,35 @@ function initMap(){
  function relayout(){lim();if(!ready){fit(true);ready=true;return}if(!touched){fit(true);return}st.z=clampZ(st.z);clampXY(st);apply()}
  function unsel(){stage.querySelectorAll('.pin.on').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-pressed','false')})}
  function clear(){unsel();cur=null;panelEl.innerHTML=panelHome()}
- function pick(b){unsel();var id=b.getAttribute('data-id'),p=PINS.filter(function(x){return x.id===id})[0];
-  b.classList.add('on');b.setAttribute('aria-pressed','true');cur=id;panelEl.innerHTML=panelPin(p);touched=true;focusOn(pinXY(p));
-  if(window.matchMedia&&window.matchMedia('(max-width:760px)').matches)panelEl.scrollIntoView({behavior:'smooth',block:'nearest'})}
- stage.addEventListener('click',function(e){if(moved)return;var b=e.target.closest('.pin');if(b)pick(b)});
+ var trail=null,trailsEl=document.getElementById('map-trails'),routeP=document.getElementById('route-p'),qEl=document.getElementById('map-q'),resEl=document.getElementById('map-res');
+ function pinBtn(id){return stage.querySelector('.pin[data-id="'+id+'"]')}
+ function pinById(id){return PINS.filter(function(x){return x.id===id})[0]}
+ function mobile(){return window.matchMedia&&window.matchMedia('(max-width:760px)').matches}
+ function pick(b,tc){unsel();var id=b.getAttribute('data-id'),p=pinById(id);
+  b.classList.add('on');b.setAttribute('aria-pressed','true');cur=id;panelEl.innerHTML=panelPin(p,tc);touched=true;focusOn(pinXY(p));
+  if(mobile())panelEl.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ function setFilter(f){filters.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-f')===f?'true':'false')});
+  stage.querySelectorAll('.pin').forEach(function(g){g.style.display=(f==='all'||g.getAttribute('data-cat')===f)?'':'none'});
+  if(cur){var sel=stage.querySelector('.pin.on');if(sel&&sel.style.display==='none')clear()}}
+ function pickId(id){var b=pinBtn(id);if(!b)return;if(b.style.display==='none')setFilter('all');
+  var tc=null;if(trail){var k=trail.t.stops.indexOf(id);if(k<0)endTrail(false);else{trail.i=k;tc={n:k,t:trail.t}}}
+  pick(b,tc)}
+ function setTrailBtns(id){if(trailsEl)trailsEl.querySelectorAll('button[data-t]').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-t')===id?'true':'false')})}
+ function fitStops(t){var v=vs(),xs=[],ys=[];t.stops.forEach(function(id){var q=pinXY(pinById(id));xs.push(q.x);ys.push(q.y)});lim();
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),z=clampZ(Math.min(v.w/(x1-x0+200),v.h/(y1-y0+240)));
+  touched=true;go({z:z,x:v.w/2-(x0+x1)/2*z,y:v.h*.56-(y0+y1)/2*z})}
+ function startTrail(id){var t=TRAILS.filter(function(x){return x.id===id})[0];if(!t)return;if(trail)endTrail(false);setFilter('all');unsel();cur=null;
+  trail={t:t,i:-1};setTrailBtns(id);stage.classList.add('trail');
+  t.stops.forEach(function(sid,k){var b=pinBtn(sid);if(!b)return;b.classList.add('stop');var n=document.createElement('span');n.className='num';n.textContent=k+1;n.setAttribute('aria-hidden','true');b.appendChild(n)});
+  routeP.setAttribute('d',t.stops.map(function(sid,k){var q=pinXY(pinById(sid));return (k?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1)}).join(''));
+  panelEl.innerHTML=panelTrail(t);fitStops(t)}
+ function endTrail(reset){if(!trail)return;stage.classList.remove('trail');stage.querySelectorAll('.pin.stop').forEach(function(b){b.classList.remove('stop');var n=b.querySelector('.num');if(n)n.remove()});
+  routeP.setAttribute('d','');setTrailBtns('');trail=null;if(reset){clear();touched=false;fit()}}
+ function stepTo(k){if(!trail)return;var n=trail.t.stops.length;if(k<0)k=0;if(k>=n)return;trail.i=k;pick(pinBtn(trail.t.stops[k]),{n:k,t:trail.t})}
+ panelEl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!trail)return;var a=b.getAttribute('data-act'),g=b.getAttribute('data-go');
+  if(g!==null)stepTo(+g);else if(a==='start')stepTo(0);else if(a==='next')stepTo(trail.i+1);else if(a==='prev')stepTo(trail.i-1);else if(a==='end')endTrail(true)});
+ if(trailsEl)trailsEl.addEventListener('click',function(e){var b=e.target.closest('button[data-t]');if(!b)return;if(trail&&trail.t.id===b.getAttribute('data-t')){endTrail(true)}else startTrail(b.getAttribute('data-t'))});
+ stage.addEventListener('click',function(e){if(moved)return;var b=e.target.closest('.pin');if(b)pickId(b.getAttribute('data-id'))});
  box.querySelector('.zc').addEventListener('click',function(e){var b=e.target.closest('button[data-z]');if(!b)return;var v=vs(),a=b.getAttribute('data-z');touched=true;
   if(a==='in')zoomAt(1.6,v.w/2,v.h/2);else if(a==='out')zoomAt(1/1.6,v.w/2,v.h/2);else{touched=false;fit()}});
  mv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();var r=mv.getBoundingClientRect();touched=true;zoomAt(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top,true)},{passive:false});
@@ -519,10 +565,20 @@ function initMap(){
  function up(e){delete ptrs[e.pointerId];var a=pts();pinch=null;
   if(a.length===1){drag={sx:a[0].x,sy:a[0].y,ox:st.x,oy:st.y}}else{drag=null;mv.classList.remove('drag')}}
  mv.addEventListener('pointerup',up);mv.addEventListener('pointercancel',up);
- filters.addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;var f=b.getAttribute('data-f');
-  filters.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-  stage.querySelectorAll('.pin').forEach(function(g){g.style.display=(f==='all'||g.getAttribute('data-cat')===f)?'':'none'});
-  if(cur){var sel=stage.querySelector('.pin.on');if(sel&&sel.style.display==='none')clear()}});
+ filters.addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;if(trail)endTrail(true);setFilter(b.getAttribute('data-f'))});
+ function place(b){var r=b.getBoundingClientRect(),m=mv.getBoundingClientRect();b.classList.toggle('below',r.top-m.top<130);b.classList.toggle('lft',r.left-m.left<120);b.classList.toggle('rgt',m.right-r.right<120)}
+ mv.addEventListener('mouseover',function(e){var b=e.target.closest('.pin');if(b)place(b)});mv.addEventListener('focusin',function(e){var b=e.target.closest('.pin');if(b)place(b)});
+ function hits(q){q=normN(q);if(!q)return [];var out=[];PINS.forEach(function(x){var nm=normN(x.name),sc=nm.indexOf(q)===0?0:nm.indexOf(q)>-1?1:(normN(x.area).indexOf(q)>-1||normN(CATS[x.cat].n).indexOf(q)>-1)?2:normN(x.todo.join(' ')).indexOf(q)>-1?3:-1;if(sc>=0)out.push({p:x,s:sc})});
+  out.sort(function(a,b){return a.s-b.s});return out.slice(0,6).map(function(x){return x.p})}
+ function showRes(list){if(!resEl)return;resEl.innerHTML=list.length?list.map(function(x){return '<li><button type="button" data-id="'+x.id+'"><b>'+esc(x.name)+'</b><span>'+esc(CATS[x.cat].n)+' · '+esc(x.area.split(' · ')[0])+'</span></button></li>'}).join(''):(qEl.value.trim()?'<li class="none">No match yet. Try a different word.</li>':'');resEl.hidden=!resEl.innerHTML}
+ if(qEl){qEl.addEventListener('input',function(){showRes(hits(qEl.value))});
+  qEl.addEventListener('keydown',function(e){if(e.key==='Enter'){var h=hits(qEl.value);if(h.length){e.preventDefault();pickId(h[0].id);qEl.value=h[0].name;showRes([])}}else if(e.key==='Escape'){qEl.value='';showRes([])}});
+  resEl.addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(!b)return;var id=b.getAttribute('data-id');pickId(id);qEl.value=pinById(id).name;showRes([])});
+  document.addEventListener('click',function(e){if(!e.target.closest('.map-search'))resEl.hidden=true})}
+ var sur=document.getElementById('map-surprise');
+ if(sur)sur.addEventListener('click',function(){if(trail)endTrail(false);var vis=PINS.filter(function(x){var b=pinBtn(x.id);return b&&b.style.display!=='none'&&x.id!==cur});if(!vis.length)return;pickId(vis[Math.floor(Math.random()*vis.length)].id)});
+ stage.classList.add('anim');
+ if(window.IntersectionObserver&&!reduce){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){stage.classList.add('in');io.disconnect()}},{threshold:.35});io.observe(mv)}else stage.classList.add('in');
  if(window.ResizeObserver)new ResizeObserver(relayout).observe(mv);else window.addEventListener('resize',relayout);
  clear();relayout()}
 function tipSection(){
