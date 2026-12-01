@@ -34,7 +34,7 @@ TITLES = {
     'gems': ('Hidden Gems in Gurgaon: Museums, Heritage & Nature | Gurgaon Central',
              'Museums, nature parks, stepwells and old towns in Gurgaon (Gurugram) that most people skip.'),
     'events': ('Events in Gurgaon: Shows, Parties & Festivals | Gurgaon Central',
-               'Upcoming events in Gurgaon (Gurugram): comedy shows, Halloween and Diwali parties, concerts and festivals.'),
+               'Upcoming events in Gurgaon (Gurugram): comedy shows, concerts, festivals and workshops, with dates and venues.'),
     'quests': ('Sidequests in Gurgaon: Escape Rooms, Go-Karts & More | Gurgaon Central',
                'Things to do in Gurgaon (Gurugram): escape rooms, go-karts, ice skating, gaming arenas and quiet detours.'),
     'plan': ('Plan a Day in Gurgaon: One-Day Planner | Gurgaon Central',
@@ -56,11 +56,97 @@ def save_img(uri):
     import base64
     raw = base64.b64decode(m.group(2))
     name = hashlib.sha1(raw).hexdigest()[:12] + '.' + ext
+    if ext == 'webp':
+        # keep pictures no wider than they are ever shown (cards and pages are at most ~800 css px)
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(raw))
+            if im.width > 1000:
+                im = im.convert('RGB').resize((1000, round(im.height * 1000 / im.width)), Image.LANCZOS)
+                buf = io.BytesIO()
+                im.save(buf, 'WEBP', quality=82, method=6)
+                if len(buf.getvalue()) < len(raw):
+                    raw = buf.getvalue()
+        except Exception:
+            pass
     img_files[name] = raw
     return name
 
 
 DATA_RE = r'data:image/(?:webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]{100,}'
+
+
+MONTHS = {m: i + 1 for i, m in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])}
+TIME_RE = r'(\d{1,2})(?::(\d{2}))?\s*(am|pm)'
+
+
+def _iso_time(m):
+    h = int(m.group(1)) % 12 + (12 if m.group(3) == 'pm' else 0)
+    return 'T%02d:%02d:00+05:30' % (h, int(m.group(2) or 0))
+
+
+def event_dates(tag, end):
+    """startDate / endDate for a card tag such as 'Mon, Nov 2 \u00b7 1 pm \u2013 8 pm' or 'Fri, Nov 27 \u2013 Nov 29'.
+    Returns None when the tag has no calendar date (for example 'Daily')."""
+    m = re.search(r'\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{1,2})\b', tag)
+    if not m or tag.startswith('Daily'):
+        return None
+    year = int(end[:4]) if re.match(r'\d{4}-', end or '') else 2026
+    start = '%d-%02d-%02d' % (year, MONTHS[m.group(1)], int(m.group(2)))
+    rest = tag[m.end():]
+    times = list(re.finditer(TIME_RE, rest))
+    out = {'startDate': start + (_iso_time(times[0]) if times else '')}
+    multi = re.match(r'\s*\u2013\s*(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?(\d{1,2})\b', rest)
+    if multi and end:
+        out['endDate'] = end
+    elif len(times) > 1:
+        out['endDate'] = start + _iso_time(times[1])
+    return out
+
+
+def event_ld(it, url, img_url):
+    d = event_dates(it.get('tag', ''), it.get('end', ''))
+    if not d:
+        return None
+    venue = re.sub(r',\s*Gurugram$', '', it['addr']) if it.get('addr') else ''
+    if not venue:
+        return None
+    ev = {'@type': 'Event', 'name': it['title'], 'eventStatus': 'https://schema.org/EventScheduled',
+          'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode'}
+    ev.update(d)
+    ev['location'] = {'@type': 'Place', 'name': venue,
+                      'address': {'@type': 'PostalAddress', 'streetAddress': it['addr'], 'addressLocality': 'Gurugram',
+                                  'addressRegion': 'Haryana', 'addressCountry': 'IN'}}
+    if it.get('text'):
+        ev['description'] = it['text']
+    if img_url:
+        ev['image'] = [img_url]
+    ev['url'] = url
+    return ev
+
+
+def page_title(name, tab_label):
+    base = name if 'gurgaon' in name.lower() or 'gurugram' in name.lower() else name + ', Gurgaon'
+    for t in ('%s | %s | Gurgaon Central' % (base, tab_label), '%s | Gurgaon Central' % base, '%s | Gurgaon Central' % name, name):
+        if len(t) <= 62:
+            return t
+    return name
+
+
+def page_desc(it, tab_label, is_event):
+    t = it['text'].strip()
+    parts = [t]
+    if is_event:
+        lead = ', '.join(x for x in (it['title'], it.get('tag', '')) if x)
+        parts = [lead + '.', (it['meta'] + '.') if it.get('meta') else '', t]
+    elif len(t) < 110:
+        lead = '' if 'gurgaon' in it['title'].lower() else '%s in Gurgaon (Gurugram).' % it['title']
+        parts = [lead, t, it.get('addr', '') and (it['addr'] + '.')]
+    d = ' '.join(x for x in parts if x).strip()
+    if len(d) > 155:
+        d = d[:155].rsplit(' ', 1)[0].rstrip(' ,.;:') + '\u2026'
+    return d
 
 
 def main():
@@ -112,7 +198,7 @@ def main():
               c.querySelectorAll('script,style,.pop-bg,link').forEach(e=>e.remove());
               c.querySelectorAll('.status').forEach(e=>e.remove());
               return c.innerHTML}''')
-            tabitems[rid] = pg.evaluate('''(rid)=>(window.__GC.getTAB()[rid]||[]).map(o=>({title:o.title,tag:o.tag||"",meta:o.meta||"",text:o.text||"",stores:o.stores||[],addr:o.addr||"",href:o.href||"",cta:o.cta||"",links:o.links||[],body:o.body||[],blogUrl:o.blogUrl||"",img:o.img||"",imgAlt:o.imgAlt||"",slug:o.pop.s}))''', rid)
+            tabitems[rid] = pg.evaluate('''(rid)=>(window.__GC.getTAB()[rid]||[]).map(o=>({title:o.title,tag:o.tag||"",meta:o.meta||"",text:o.text||"",stores:o.stores||[],addr:o.addr||"",href:o.href||"",cta:o.cta||"",links:o.links||[],body:o.body||[],blogUrl:o.blogUrl||"",img:o.img||"",imgAlt:o.imgAlt||"",end:o.end||"",slug:o.pop.s}))''', rid)
         br.close()
     def slug(n):
         import unicodedata
@@ -212,7 +298,7 @@ def main():
 
     urls = []
 
-    def page_html(depth, title, desc, home, route, place, bodyhtml):
+    def page_html(depth, title, desc, home, route, place, bodyhtml, ld=None):
         root = '../' * depth
         h = make_head(depth, title, desc, home)
         if SITE_URL:
@@ -220,6 +306,8 @@ def main():
             h += '<link rel="canonical" href="%s%s"><meta property="og:url" content="%s%s">' % (SITE_URL, path, SITE_URL, path)
             if home:
                 h = h.replace('"name": "Gurgaon Central",', '"name": "Gurgaon Central", "url": "%s",' % SITE_URL, 1)
+        if ld:
+            h += '<script type="application/ld+json">%s</script>' % json.dumps(dict(ld, **{'@context': 'https://schema.org'}) if isinstance(ld, dict) else ld, ensure_ascii=False).replace('</', '<\\/')
         h += FONTS
         h += '<link rel="stylesheet" href="%sassets/%s">' % (root, css_name)
         h += '<script>var __MPA=true,__ROOT=%s,__ROUTE=%s,__PLACE=%s;</script>' % (json.dumps(root), json.dumps(route), json.dumps(place))
@@ -230,7 +318,12 @@ def main():
         depth = 0 if rid == 'home' else 1
         title, desc = TITLES.get(rid, (rid.title() + ' | Gurgaon Central', None))
         bodyhtml = localise('<body>' + pages[rid] + '</body>', depth)
-        write('index.html' if rid == 'home' else rid + '/index.html', page_html(depth, title, desc, rid == 'home', rid, '', bodyhtml))
+        ld = None
+        if rid == 'events':
+            evs = [event_ld(it, '%sevents/%s/' % (SITE_URL, it['slug'] or slug(it['title'])), SITE_URL + 'assets/img/' + save_img(it['img']) if it['img'] else '') for it in tabitems.get('events', [])]
+            evs = [dict(e, **{'@context': 'https://schema.org'}) for e in evs if e]
+            ld = evs or None
+        write('index.html' if rid == 'home' else rid + '/index.html', page_html(depth, title, desc, rid == 'home', rid, '', bodyhtml, ld))
         urls.append('' if rid == 'home' else rid + '/')
 
     # one real page per item of every tab that has pop-up cards
@@ -245,9 +338,14 @@ def main():
             main = place_main(tab, it, items)
             shell = re.sub(r'<main id="app">.*?</main>', lambda m: '<main id="app">' + main + '</main>', '<body>' + pages[tab] + '</body>', flags=re.S)
             shell = localise(shell, 2)
-            title = '%s, Gurgaon | %s | Gurgaon Central' % (it['title'], labels[tab])
-            desc = (it['text'][:150].rstrip() + ('…' if len(it['text']) > 150 else ''))
-            out = page_html(2, title, desc, False, tab, sl, shell)
+            title = page_title(it['title'], labels[tab])
+            desc = page_desc(it, labels[tab], tab == 'events')
+            ld = ''
+            if tab == 'events':
+                ev = event_ld(it, '%sevents/%s/' % (SITE_URL, sl), SITE_URL + 'assets/img/' + save_img(it['img']) if it['img'] else '')
+                if ev:
+                    ld = ev
+            out = page_html(2, title, desc, False, tab, sl, shell, ld)
             write('%s/%s/index.html' % (tab, sl), out)
             urls.append('%s/%s/' % (tab, sl))
 
