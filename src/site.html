@@ -233,7 +233,8 @@ form.tip textarea{min-height:110px;resize:vertical}
 
 /* map */
 #map-section{scroll-margin-top:120px}
-#map-section .lede{max-width:62ch}
+#map-section .lede{max-width:none}
+@media(max-width:700px){#map-section .lede{display:none}}
 .map-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
 .map-box{position:relative;border:3px solid var(--stroke);border-radius:22px;box-shadow:7px 7px 0 var(--shadow);overflow:hidden;background:#1f2233}
 .mv{position:relative;overflow:hidden;aspect-ratio:4/3;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
