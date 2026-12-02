@@ -679,7 +679,7 @@ function initMap(){
   resEl.addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(!b)return;var id=b.getAttribute('data-id');pickId(id);qEl.value=pinById(id).name;showRes([])});
   document.addEventListener('click',function(e){if(!e.target.closest('.map-search'))resEl.hidden=true})}
  var sur=document.getElementById('map-surprise');
- if(sur)sur.addEventListener('click',function(){if(trail)endTrail(false);var vis=PINS.filter(function(x){return passes(x)&&x.id!==cur});if(!vis.length)return;pickId(vis[Math.floor(Math.random()*vis.length)].id)});
+ if(sur)sur.addEventListener('click',function(){if(trail)endTrail(false);var vis=PINS.filter(function(x){return passes(x)&&x.id!==cur&&(!(MAPMODE==='doodle'&&curArea)||AREA_OF[x.id]===curArea)});if(!vis.length)return;pickId(vis[Math.floor(Math.random()*vis.length)].id)});
  var modeEl=document.getElementById('map-mode'),noteEl=document.getElementById('map-note'),ex=document.getElementById('explorer');
  function setMode(m){if(m===MAPMODE)return;MAPMODE=m;stage.classList.remove('m-doodle','m-street');stage.classList.add('m-'+m);stage.style.width=CW()+'px';stage.style.height=CH()+'px';var rs=stage.querySelector('.route');if(rs)rs.setAttribute('viewBox','0 0 '+CW()+' '+CH());
   if(modeEl)modeEl.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-mode')===m?'true':'false')});
