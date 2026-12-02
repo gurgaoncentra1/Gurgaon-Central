@@ -196,7 +196,7 @@ def main():
             pages[rid] = pg.evaluate('''()=>{
               const c=document.body.cloneNode(true);
               c.querySelectorAll('script,style,.pop-bg,link').forEach(e=>e.remove());
-              c.querySelectorAll('.status').forEach(e=>e.remove());c.querySelectorAll('.stage').forEach(e=>e.classList.remove('anim','in','trail','lbl'));c.querySelectorAll('.pin .num').forEach(e=>e.remove());c.querySelectorAll('.explorer').forEach(e=>{e.classList.remove('on');e.removeAttribute('style')});
+              c.querySelectorAll('.status').forEach(e=>e.remove());c.querySelectorAll('.stage').forEach(e=>e.classList.remove('anim','in','trail','lbl','av'));c.querySelectorAll('.pin .num').forEach(e=>e.remove());c.querySelectorAll('.explorer').forEach(e=>{e.classList.remove('on');e.removeAttribute('style')});
               return c.innerHTML}''')
             tabitems[rid] = pg.evaluate('''(rid)=>(window.__GC.getTAB()[rid]||[]).map(o=>({title:o.title,tag:o.tag||"",meta:o.meta||"",text:o.text||"",stores:o.stores||[],addr:o.addr||"",href:o.href||"",cta:o.cta||"",links:o.links||[],body:o.body||[],blogUrl:o.blogUrl||"",img:o.img||"",imgAlt:o.imgAlt||"",end:o.end||"",slug:o.pop.s}))''', rid)
         br.close()

@@ -322,6 +322,27 @@ a.more.alt{background:var(--teal)}
 .pin .pl{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;width:max-content;max-width:92px;text-align:center;font:700 14px/1 var(--font-hand);color:#F6F1E9;text-shadow:0 0 3px #1f2233,0 0 3px #1f2233,0 1px 3px #1f2233;pointer-events:none}
 .stage.m-doodle.lbl .pin .pl{display:block}
 .stage.m-doodle .pin svg{filter:url(#rough) drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.area{position:absolute;width:52px;height:52px;margin:0;padding:0;border:0;background:none;cursor:pointer;transform:translate(-50%,-50%) scale(var(--inv,1));z-index:2;font-family:var(--font-body)}
+.area svg{display:block;width:100%;height:100%;overflow:visible;filter:url(#rough) drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .15s}
+.area:hover svg,.area:focus-visible svg{transform:scale(1.15)}.area:hover,.area:focus-visible{z-index:8}
+.area:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:50%}
+.area .ac{position:absolute;inset:0;display:grid;place-items:center;font:800 19px var(--font-body);color:#22262B;pointer-events:none}
+.area .al{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;width:max-content;max-width:112px;text-align:center;font:700 15px/1.05 var(--font-hand);color:#F6F1E9;text-shadow:0 0 3px #1f2233,0 0 3px #1f2233,0 1px 3px #1f2233;pointer-events:none}
+.area .an{display:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:12px;width:240px;text-align:left;background:var(--surface);color:var(--fg);border:2.5px solid var(--stroke);border-radius:16px;padding:10px 12px;box-shadow:3px 3px 0 var(--stroke)}
+.area:hover .an,.area:focus-visible .an{display:block}
+.area .an>b{display:block;font:800 14px/1.2 var(--font-body);margin-bottom:5px}
+.area .an ul{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:4px}
+.area .an li{font:600 12px/1.3 var(--font-body);padding-left:14px;position:relative}.area .an li::before{content:"✦";position:absolute;left:0;color:var(--coral)}
+.area .an i{font:700 11px var(--font-body);font-style:normal;color:var(--muted)}
+.area.below .an{bottom:auto;top:100%;margin:34px 0 0}
+.area.lft .an{left:0;transform:none}.area.rgt .an{left:auto;right:0;transform:none}
+.area.hid,.pin.hid{display:none}
+.stage.ov .pin{display:none}
+.area.dim{opacity:.45}.area.dim .al{display:none}
+.stage.m-street .area{display:none}
+.stage.m-doodle.av .pin .pl,.stage.m-doodle.trail .pin.stop .pl{display:block}
+.chips.vars{margin:10px 0 4px}.chips.vars .chip-btn{padding:5px 12px;font-size:.85rem}
+
 .explorer{position:absolute;left:0;top:0;width:40px;height:56px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:6;transform-origin:50% 100%}
 .explorer.on{opacity:1}
 @media (hover:none){.explorer{display:none}}
