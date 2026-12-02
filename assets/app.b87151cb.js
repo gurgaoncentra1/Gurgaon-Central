@@ -166,7 +166,8 @@ var GEMIMG4=(ROOT+'assets/img/5206fdc5cd6b.webp');
 var GEMIMG5=(ROOT+'assets/img/59bc7648b938.webp');
 var GEMIMG6=(ROOT+'assets/img/5adb62d7a857.webp');
 function todayIST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())}
-function evCards(list){var t=todayIST(),l=reg(list.filter(function(o){return !o.end||o.end>=t}));return l.length?l.map(function(o){var h=card(o);return o.group?h.replace('<article ','<article data-g="'+o.group+'" '):h}).join(''):'<p class="note">Nothing coming up right now. Know an event we missed? Add it on the Share a Tip page.</p>'}
+function evStart(o){if(!o.end)return '9999';var M={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12},m=/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})/i.exec(o.tag||''),d=o.end,tm=/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(o.tag||''),hh=0;if(m){var y=+o.end.slice(0,4),mo=M[m[1].toLowerCase()],dd=+m[2],c=(y+'-'+('0'+mo).slice(-2)+'-'+('0'+dd).slice(-2));if(c>o.end)c=(y-1)+c.slice(4);d=c}if(tm){hh=(+tm[1]%12)+(/pm/i.test(tm[3])?12:0)}return d+' '+('0'+hh).slice(-2)}
+function evCards(list){var t=todayIST(),l=list.filter(function(o){return !o.end||o.end>=t}).map(function(o,i){return [o,i]}).sort(function(a,b){var x=evStart(a[0]),y=evStart(b[0]);return x<y?-1:x>y?1:a[1]-b[1]}).map(function(a){return a[0]});l=reg(l);return l.length?l.map(function(o){var h=card(o);return o.group?h.replace('<article ','<article data-g="'+o.group+'" '):h}).join(''):'<p class="note">Nothing coming up right now. Know an event we missed? Add it on the Share a Tip page.</p>'}
 function cardsOf(a){return '<div class="cards">'+reg(a).map(card).join('')+'</div>'}
 var EVQIMG1=(ROOT+'assets/img/3392e5e9919f.webp');
 var EVQIMG2=(ROOT+'assets/img/99e69c8639ff.webp');
