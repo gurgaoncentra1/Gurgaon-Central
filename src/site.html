@@ -1055,7 +1055,7 @@ function panelTrail(t){var by={};PINS.forEach(function(x){by[x.id]=x});var vs=t.
 function initMap(){
  var mv=document.getElementById('mv');if(!mv)return;
  var stage=document.getElementById('stage'),panelEl=document.getElementById('map-panel'),filters=document.getElementById('map-filters'),box=mv.parentNode;
- var st={z:1,x:0,y:0},minZ=.5,maxZ=3.2,ready=false,touched=false,cur=null,moved=false,anim=0,curArea=null,flt='all';
+ var st={z:1,x:0,y:0},minZ=.5,maxZ=3.2,ready=false,touched=false,cur=null,moved=false,anim=0,curArea=null,autoArea=false,flt='all';
  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function vs(){return {w:mv.clientWidth,h:mv.clientHeight}}
  function lim(){var v=vs();minZ=Math.max(v.w/CW(),v.h/CH());maxZ=Math.max(3.2,minZ*3)}
@@ -1081,8 +1081,8 @@ function initMap(){
  function refresh(){var dd=MAPMODE==='doodle';stage.classList.toggle('ov',dd&&!trail&&!curArea);stage.classList.toggle('av',dd&&!trail&&!!curArea);
   PINS.forEach(function(p){var b=pinBtn(p.id);if(!b)return;var show=passes(p);if(dd){if(trail)show=trail.t.stops.indexOf(p.id)>-1;else if(curArea)show=show&&AREA_OF[p.id]===curArea;else show=false}b.classList.toggle('hid',!show)});
   AREAS.forEach(function(a){var b=stage.querySelector('.area[data-area="'+a.id+'"]');if(!b)return;var n=areaPins(a).length;b.classList.toggle('hid',!dd||!!trail||n===0||curArea===a.id);b.classList.toggle('dim',!!curArea)})}
- function enterArea(id){var a=areaById(id);if(!a)return;if(trail)endTrail(false);curArea=id;unsel();cur=null;refresh();var l=areaPins(a);panelEl.innerHTML=panelArea(a,l);fitIds(l.map(function(p){return p.id}),280,320,2.6,.56);if(mobile())panelEl.scrollIntoView({behavior:'smooth',block:'nearest'})}
- function exitArea(){curArea=null;refresh();clear();touched=false;fit()}
+ function enterArea(id){var a=areaById(id);if(!a)return;autoArea=false;if(trail)endTrail(false);curArea=id;unsel();cur=null;refresh();var l=areaPins(a);panelEl.innerHTML=panelArea(a,l);fitIds(l.map(function(p){return p.id}),280,320,2.6,.56);if(mobile())panelEl.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ function exitArea(){curArea=null;autoArea=false;refresh();clear();touched=false;fit()}
  var trail=null,trailsEl=document.getElementById('map-trails'),routeP=document.getElementById('route-p'),qEl=document.getElementById('map-q'),resEl=document.getElementById('map-res');
  function pinBtn(id){return stage.querySelector('.pin[data-id="'+id+'"]')}
  function pinById(id){return PINS.filter(function(x){return x.id===id})[0]}
@@ -1094,7 +1094,7 @@ function initMap(){
   flt=f;refresh();if(cur){var sel=stage.querySelector('.pin.on');if(sel&&sel.classList.contains('hid'))clear()}else if(curArea&&!trail)clear()}
  function pickId(id){var p=pinById(id);if(!p)return;if(!passes(p))setFilter('all');
   var tc=null;if(trail){var k=trail.t.stops.indexOf(id);if(k<0)endTrail(false);else{trail.i=k;tc={n:k,t:trail.t}}}
-  if(MAPMODE==='doodle'&&!trail&&curArea!==AREA_OF[id]){curArea=AREA_OF[id];refresh()}
+  if(MAPMODE==='doodle'&&!trail&&curArea!==AREA_OF[id]){curArea=AREA_OF[id];autoArea=false;refresh()}
   var b=pinBtn(id);if(b)pick(b,tc)}
  function setTrailBtns(id){if(trailsEl)trailsEl.querySelectorAll('button[data-t]').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-t')===(trailById(id)&&trailById(id).food?'foodie':id)?'true':'false')})}
  function fitIds(ids,px,py,cap,yf){var v=vs(),xs=[],ys=[];ids.forEach(function(id){var q=pinXY(pinById(id));xs.push(q.x);ys.push(q.y)});if(!xs.length)return;lim();
@@ -1148,7 +1148,7 @@ function initMap(){
   resEl.addEventListener('click',function(e){var b=e.target.closest('button[data-id]');if(!b)return;var id=b.getAttribute('data-id');pickId(id);qEl.value=pinById(id).name;showRes([])});
   document.addEventListener('click',function(e){if(!e.target.closest('.map-search'))resEl.hidden=true})}
  var sur=document.getElementById('map-surprise');
- if(sur)sur.addEventListener('click',function(){if(trail)endTrail(false);var vis=PINS.filter(function(x){return passes(x)&&x.id!==cur&&(!(MAPMODE==='doodle'&&curArea)||AREA_OF[x.id]===curArea)});if(!vis.length)return;pickId(vis[Math.floor(Math.random()*vis.length)].id)});
+ if(sur)sur.addEventListener('click',function(){if(trail)endTrail(false);var inA=MAPMODE==='doodle'&&curArea&&!autoArea,vis=PINS.filter(function(x){return passes(x)&&x.id!==cur&&(!inA||AREA_OF[x.id]===curArea)});if(!vis.length&&inA)vis=PINS.filter(function(x){return passes(x)&&x.id!==cur});if(!vis.length)return;var was=curArea;pickId(vis[Math.floor(Math.random()*vis.length)].id);if(curArea!==was)autoArea=true});
  var modeEl=document.getElementById('map-mode'),noteEl=document.getElementById('map-note'),ex=document.getElementById('explorer');
  function setMode(m){if(m===MAPMODE)return;MAPMODE=m;stage.classList.remove('m-doodle','m-street');stage.classList.add('m-'+m);stage.style.width=CW()+'px';stage.style.height=CH()+'px';var rs=stage.querySelector('.route');if(rs)rs.setAttribute('viewBox','0 0 '+CW()+' '+CH());
   if(modeEl)modeEl.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-mode')===m?'true':'false')});
