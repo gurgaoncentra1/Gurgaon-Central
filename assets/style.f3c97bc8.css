@@ -287,7 +287,7 @@ a.more.alt{background:var(--teal)}
 .stage.anim:not(.in) .pin svg{opacity:0}
 .stage.anim.in .pin svg{animation:pdrop .6s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:var(--d,0s)}
 @keyframes pdrop{from{opacity:0;transform:translateY(-34px) scale(.5)}to{opacity:1;transform:none}}
-.route{position:absolute;left:0;top:0;width:1300px;height:676px;max-width:none;pointer-events:none;overflow:visible}
+.route{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;overflow:visible}
 .route path{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 11;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7));animation:march 1.2s linear infinite}
 @keyframes march{to{stroke-dashoffset:-12}}
 .stage.trail .pin:not(.stop){opacity:.28;transition:opacity .25s}
@@ -311,6 +311,22 @@ a.more.alt{background:var(--teal)}
 .trail-list button:hover,.trail-list button:focus-visible{background:var(--bg-soft,rgba(128,128,128,.18));outline:none}
 .trail-list .tn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font:800 .85rem var(--font-body)}
 @media (max-width:760px){.map-search{max-width:none}}
+.seg{display:inline-flex;border:3px solid var(--stroke);border-radius:999px;overflow:hidden;background:var(--surface);box-shadow:3px 3px 0 var(--shadow)}
+.seg button{border:0;background:none;color:var(--fg);padding:10px 16px;font:800 .95rem var(--font-body);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal,#52C5B6);color:var(--ink,#22262B)}
+.seg button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+.stage.m-doodle>img.street{display:none}.stage.m-street>svg.doodle{display:none}
+.doodle{position:absolute;left:0;top:0;width:1000px;height:760px;max-width:none;pointer-events:none;display:block}
+.doodle .rough{filter:url(#rough)}
+.doodle .dl{font:700 19px var(--font-hand);fill:#F6F1E9;opacity:.85;letter-spacing:.05em}
+.pin .pl{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;width:max-content;max-width:92px;text-align:center;font:700 14px/1 var(--font-hand);color:#F6F1E9;text-shadow:0 0 3px #1f2233,0 0 3px #1f2233,0 1px 3px #1f2233;pointer-events:none}
+.stage.m-doodle.lbl .pin .pl{display:block}
+.stage.m-doodle .pin svg{filter:url(#rough) drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.explorer{position:absolute;left:0;top:0;width:40px;height:56px;pointer-events:none;opacity:0;transition:opacity .3s;z-index:6;transform-origin:50% 100%}
+.explorer.on{opacity:1}
+@media (hover:none){.explorer{display:none}}
+@media (prefers-reduced-motion:reduce){.explorer{transition:none}}
+
 @media (prefers-reduced-motion:reduce){.stage.anim .pin svg{opacity:1!important;animation:none!important}.route path{animation:none}}
 
 /* sticker pack */
