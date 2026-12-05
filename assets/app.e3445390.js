@@ -1062,9 +1062,11 @@ menu.innerHTML=ROUTES.filter(function(r){return r.id!=='home'}).map(function(r){
 (function(){var f=document.querySelector('footer .wrap');if(!f)return;var old=f.querySelector('.sitemap');if(old)old.remove();f.insertAdjacentHTML('beforeend','<nav class="sitemap" aria-label="Site map"><h2>Explore Gurgaon Central</h2><ul>'+ROUTES.map(function(r){return '<li><a href="#'+r.id+'">'+r.label+'</a></li>'}).join('')+'</ul></nav>')})();
 var word=['Shop','Eat','Explore','Learn','Wander','Repeat'].map(function(w){return '<span>'+w+'</span><span class="sep">✦</span>'}).join('');
 document.getElementById('track').innerHTML=word+word+word+word;
+var tnTimer=null;function tipNudge(rid){var el=document.getElementById('tipnudge');if(!el)return;clearTimeout(tnTimer);el.hidden=true;var gone=false;try{gone=sessionStorage.getItem('gc_tipnudge')==='1'}catch(e){}if(rid==='tip'||gone)return;tnTimer=setTimeout(function(){el.hidden=false},5000)}
+(function(){var x=document.getElementById('tipnudge-x'),el=document.getElementById('tipnudge');if(!x||!el)return;x.addEventListener('click',function(){el.hidden=true;try{sessionStorage.setItem('gc_tipnudge','1')}catch(e){}})})();
 function route(){closePop();var id=(location.hash||'#home').slice(1),jump=null;if(MPA){id=window.__ROUTE||'home';if(location.hash==='#map-section')jump='map-section'}else if(id==='map-section'){jump=id;id='home'}var r=ROUTES.find(function(x){return x.id===id})||ROUTES[0];
  document.documentElement.style.setProperty('--pagec',r.bg||'var(--teal)');document.documentElement.style.setProperty('--pagefg',r.fg||'var(--ink)');
- TAB={};curTab=r.id;app.innerHTML=PAGES[r.id]();
+ TAB={};curTab=r.id;tipNudge(r.id);app.innerHTML=PAGES[r.id]();
  menu.querySelectorAll('a').forEach(function(a){if(a.getAttribute('data-id')===r.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  var act=menu.querySelector('[aria-current]');if(act&&act.scrollIntoView)try{act.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
  if(r.id==='plan')initPlan();if(r.id==='shopping')initShop();if(r.id==='events')initEvFilter();if(r.id==='food'){reg(FOOD);initFilter(FOOD)}if(r.id==='education'){reg(EDUALL);initFilter(EDUALL)}if(r.id==='gems'){reg(GEMS);initFilter(GEMS)}if(r.id==='quests'){reg(NEWQ);initFilter(NEWQ)}if(r.id==='tip')initTip();if(r.id==='home'){initMap();initTip()}
