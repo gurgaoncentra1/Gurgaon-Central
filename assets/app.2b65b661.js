@@ -1044,6 +1044,7 @@ function initShop(){
   count.textContent='Showing '+list.length+' of '+SHOPS.length+' places'}
  document.getElementById('shop-filters').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;filter=b.getAttribute('data-f');document.querySelectorAll('#shop-filters button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()});
  render()}
+function TRK(n,p){try{if(window.gtag)gtag('event',n,p||{})}catch(e){}}
 function initTip(){document.getElementById('tip-form').addEventListener('submit',function(e){e.preventDefault();var f=e.target,name=f.elements['name'].value.trim(),spot=f.elements['spot'].value.trim(),why=f.elements['why'].value.trim(),cat=f.elements['cat'].value,res=document.getElementById('tip-result'),btn=f.querySelector('button[type="submit"]');
  if(!spot){res.textContent='Add the place name and area first.';f.elements['spot'].focus();return}
  if(f.elements['company']&&f.elements['company'].value){res.textContent='Thanks for the tip.';f.reset();return}
@@ -1051,7 +1052,7 @@ function initTip(){document.getElementById('tip-form').addEventListener('submit'
  body.append('entry.387853459',name);body.append('entry.2071533458',cat);body.append('entry.1473352482',spot);body.append('entry.1623963818',why);
  btn.disabled=true;res.textContent='Sending your tip...';
  fetch('https://docs.google.com/forms/d/e/1FAIpQLSda03W5mucx_SlxR_BVemGwanIezPLhEU2I8R8RHyEIAbSktg/formResponse',{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()})
- .then(function(){res.textContent='Thanks'+(name?', '+name:'')+'. Your tip about '+spot+' was sent. We check every tip before anything goes on the site.';f.reset()})
+ .then(function(){TRK('tip_submit',{});res.textContent='Thanks'+(name?', '+name:'')+'. Your tip about '+spot+' was sent. We check every tip before anything goes on the site.';f.reset()})
  .catch(function(){res.textContent='Sorry, that did not send. Check your connection and try again.'})
  .then(function(){btn.disabled=false})})}
 
@@ -1062,6 +1063,13 @@ menu.innerHTML=ROUTES.filter(function(r){return r.id!=='home'}).map(function(r){
 (function(){var f=document.querySelector('footer .wrap');if(!f)return;var old=f.querySelector('.sitemap');if(old)old.remove();f.insertAdjacentHTML('beforeend','<nav class="sitemap" aria-label="Site map"><h2>Explore Gurgaon Central</h2><ul>'+ROUTES.map(function(r){return '<li><a href="#'+r.id+'">'+r.label+'</a></li>'}).join('')+'</ul></nav>')})();
 var word=['Shop','Eat','Explore','Learn','Wander','Repeat'].map(function(w){return '<span>'+w+'</span><span class="sep">✦</span>'}).join('');
 document.getElementById('track').innerHTML=word+word+word+word;
+document.addEventListener('click',function(e){try{var t=e.target,c;
+if(c=t.closest('.popcard,.gocard'))TRK('open_item',{tab:c.getAttribute('data-t')||'blogs',item:(c.querySelector('h3')||{}).textContent});
+if(c=t.closest('#map-surprise'))TRK('map_surprise',{});
+if(c=t.closest('.area[data-area]'))TRK('map_area',{area:c.getAttribute('data-area')});
+if(c=t.closest('button[data-f]'))TRK('filter_select',{filter:c.getAttribute('data-f'),page:window.__ROUTE||'home'});
+if(c=t.closest('.tn-go'))TRK('tip_nudge_click',{});
+if((c=t.closest('a[href^="http"]'))&&c.hostname!==location.hostname)TRK('outbound_click',{url:c.href,page:window.__ROUTE||'home'})}catch(x){}},true);
 var tnTimer=null;function tipNudge(rid){var el=document.getElementById('tipnudge');if(!el)return;clearTimeout(tnTimer);el.hidden=true;var gone=false;try{gone=sessionStorage.getItem('gc_tipnudge')==='1'}catch(e){}if(rid==='tip'||gone)return;tnTimer=setTimeout(function(){el.hidden=false},5000)}
 (function(){var x=document.getElementById('tipnudge-x'),el=document.getElementById('tipnudge');if(!x||!el)return;x.addEventListener('click',function(){el.hidden=true;try{sessionStorage.setItem('gc_tipnudge','1')}catch(e){}})})();
 function route(){closePop();var id=(location.hash||'#home').slice(1),jump=null;if(MPA){id=window.__ROUTE||'home';if(location.hash==='#map-section')jump='map-section'}else if(id==='map-section'){jump=id;id='home'}var r=ROUTES.find(function(x){return x.id===id})||ROUTES[0];
