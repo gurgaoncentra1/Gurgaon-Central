@@ -615,8 +615,9 @@ function initMap(){
  function enterArea(id){var a=areaById(id);if(!a)return;autoArea=false;if(trail)endTrail(false);curArea=id;unsel();cur=null;refresh();var l=areaPins(a);panelEl.innerHTML=panelArea(a,l);fitIds(l.map(function(p){return p.id}),280,320,2.6,.56);}
  function exitArea(){curArea=null;autoArea=false;refresh();clear();touched=false;fit()}
  var trail=null,trailsEl=document.getElementById('map-trails'),routeP=document.getElementById('route-p'),qEl=document.getElementById('map-q'),resEl=document.getElementById('map-res');
- function syncSheet(){var idle=!!panelEl.querySelector('[data-area]'),has=panelEl.firstElementChild&&panelEl.firstElementChild.className!=='sheet-x';panelEl.classList.toggle('idle',idle);panelEl.classList.toggle('sheet',!idle);var x=panelEl.querySelector('.sheet-x');if(idle&&x)x.remove();else if(!idle&&!x&&has){x=document.createElement('button');x.type='button';x.className='sheet-x';x.setAttribute('aria-label','Close');x.textContent='×';panelEl.insertBefore(x,panelEl.firstChild)}}
- new MutationObserver(syncSheet).observe(panelEl,{childList:true});syncSheet();
+ function syncSheet(){var idle=!!panelEl.querySelector('[data-area]'),has=panelEl.firstElementChild&&panelEl.firstElementChild.className!=='sheet-x';panelEl.classList.toggle('idle',idle);panelEl.classList.toggle('sheet',!idle);document.documentElement.classList.toggle('sheetlock',!idle&&mobile());var x=panelEl.querySelector('.sheet-x');if(idle&&x)x.remove();else if(!idle&&!x&&has){x=document.createElement('button');x.type='button';x.className='sheet-x';x.setAttribute('aria-label','Close');x.textContent='×';panelEl.insertBefore(x,panelEl.firstChild)}}
+ new MutationObserver(syncSheet).observe(panelEl,{childList:true});syncSheet();window.addEventListener('resize',syncSheet);
+ document.addEventListener('touchmove',function(e){if(!document.documentElement.classList.contains('sheetlock'))return;if(e.target.closest&&(e.target.closest('.map-panel.sheet')||e.target.closest('#stage')))return;e.preventDefault()},{passive:false});
  panelEl.addEventListener('click',function(e){if(!e.target.closest('.sheet-x'))return;e.stopPropagation();if(curArea&&cur)enterArea(curArea);else exitArea()});
  function pinBtn(id){return stage.querySelector('.pin[data-id="'+id+'"]')}
  function pinById(id){return PINS.filter(function(x){return x.id===id})[0]}
