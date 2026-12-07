@@ -166,6 +166,8 @@ def main():
 
     # ---- external JS / CSS -------------------------------------------------
     js_out = re.sub("'(" + DATA_RE + ")'", lambda m: "(ROOT+'assets/img/%s')" % save_img(m.group(1)), js)
+    # sticker pictures kept as raw base64 inside a JSON list: load them as files instead
+    js_out = re.sub(r'"b64": "([A-Za-z0-9+/=]{100,})"', lambda m: '"src": "assets/img/%s"' % save_img('data:image/webp;base64,' + m.group(1)), js_out)
     css_out = re.sub(DATA_RE, lambda m: 'img/' + save_img(m.group(0)), css)
     app_name = 'app.%s.js' % hashlib.sha1(js_out.encode()).hexdigest()[:8]
     css_name = 'style.%s.css' % hashlib.sha1(css_out.encode()).hexdigest()[:8]
@@ -173,6 +175,8 @@ def main():
     # ---- head template (without the big style) ------------------------------
     head_t = head.replace(big_css.group(0), '') if big_css.group(0) in head else head
     FONTS = ''.join(re.findall(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts[^>]*>', body))
+    # load the Google Fonts stylesheet without blocking the first paint
+    FONTS = re.sub(r'<link rel="stylesheet" href="(https://fonts[^"]*)">', lambda m: '<link rel="stylesheet" href="%s" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="%s"></noscript>' % (m.group(1), m.group(1)), FONTS)
     # small inline styles stay; the big stylesheet moves out of the body
     body_t = body.replace(big_css.group(0), '').replace(big_js.group(0), '')
 
