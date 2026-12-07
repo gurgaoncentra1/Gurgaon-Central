@@ -581,7 +581,7 @@ var SK={
 function stk(kind,cls,style){return '<svg class="stk'+(cls?' '+cls:'')+'" viewBox="0 0 100 100" aria-hidden="true" style="'+(style||'')+'">'+SK[kind]()+'</svg>'}
 function helplines(){var H=[['112','Police'],['1091','Women’s helpline'],['1095','Traffic helpline'],['1930','Cyber crime helpline']];return '<section class="wrap section"><h2 class="sub">Helplines</h2><p class="lede">Save these before you need them. Tap a number to call.</p><ul class="helps">'+H.map(function(h){return '<li><a href="tel:'+h[0]+'" aria-label="Call '+h[1]+' on '+h[0]+'"><span class="hn">'+h[0]+'</span><span class="hl">'+h[1]+'</span></a></li>'}).join('')+'</ul></section>'}
 function pack(){var rot=[-6,5,-4,6,-5,4,-6,5,-3,6,-5,4,-4,5];
- var imgs=STK.map(function(x,i){return '<figure><div class="sw"><img src="data:image/webp;base64,'+x.b64+'" width="'+x.w+'" height="'+x.h+'" alt="" style="--r:'+rot[i%rot.length]+'deg"></div><figcaption>'+esc(x.label)+'</figcaption></figure>'}).join('');
+ var imgs=STK.map(function(x,i){return '<figure><div class="sw"><img src="'+(x.src?ROOT+x.src:'data:image/webp;base64,'+x.b64)+'" width="'+x.w+'" height="'+x.h+'" alt="" style="--r:'+rot[i%rot.length]+'deg"></div><figcaption>'+esc(x.label)+'</figcaption></figure>'}).join('');
  var svgs=[['nazar','Nazar',-5],['shades','Shades',4]].map(function(x){return '<figure><div class="sw">'+stk(x[0],'','--s:104px;--r:'+x[2]+'deg')+'</div><figcaption>'+x[1]+'</figcaption></figure>'}).join('');
  return '<section class="wrap section"><h2 class="sub">The Gurgaon starter pack</h2><div class="pack stickers">'+imgs+svgs+'</div></section>'}
 function art(kind,k,label){var night=(kind==='garba'||kind==='concert'||kind==='lights'),bg=night?N:(kind==='theatre'?N2:BG[k%5]);
