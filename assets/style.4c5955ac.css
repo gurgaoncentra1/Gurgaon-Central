@@ -239,7 +239,7 @@ form.tip textarea{min-height:110px;resize:vertical}
 #map-section .lede{max-width:none}
 @media(max-width:700px){#map-section .lede{display:none}}
 .map-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
-@media (min-width:1000px){.map-wrap{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}#map-section .mv{height:auto;aspect-ratio:4/3;max-height:min(580px,calc(100svh - 130px))}#map-section .map-panel{max-height:min(580px,calc(100svh - 130px))}}
+@media (min-width:1000px){#map-section .mv{height:auto;aspect-ratio:4/3}#map-section .map-panel{max-height:510px}}
 .map-box{position:relative;border:3px solid var(--stroke);border-radius:22px;box-shadow:7px 7px 0 var(--shadow);overflow:hidden;background:#1f2233}
 .mv{position:relative;overflow:hidden;aspect-ratio:4/3;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;outline:none}
 .mv.drag{cursor:grabbing}
