@@ -281,6 +281,18 @@ def main():
                 h = re.sub(r'(<meta (?:property|name)="%s" content=")[^"]*(")' % k, lambda m: m.group(1) + esc(title) + m.group(2), h)
             for k in ('og:description', 'twitter:description'):
                 h = re.sub(r'(<meta (?:property|name)="%s" content=")[^"]*(")' % k, lambda m: m.group(1) + esc(desc) + m.group(2), h)
+        if home:
+            have = set()
+            m = re.search(r'<meta name="keywords" content="([^"]*)"', h)
+            if m:
+                have = set(x.strip().lower() for x in m.group(1).split(','))
+                extra = []
+                for its in tabitems.values():
+                    for it in its:
+                        t = re.sub(r'\s+', ' ', (it.get('title') or '').replace(',', ' ')).strip()
+                        if t and len(t) <= 70 and t.lower() not in have:
+                            have.add(t.lower()); extra.append(esc(t))
+                h = h.replace(m.group(0), m.group(0)[:-1] + ', ' + ', '.join(extra) + '"')
         if not home:
             h = re.sub(r'<meta name="keywords"[^>]*>', '', h)
             h = re.sub(r'<script type="application/ld\+json">.*?</script>', '', h, flags=re.S)
