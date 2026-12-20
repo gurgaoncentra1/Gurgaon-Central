@@ -1625,7 +1625,7 @@ function catGo(c){var f=c.getAttribute('data-evf'),box=document.getElementById('
 document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.catcard');if(c)catGo(c)});
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var c=e.target.closest&&e.target.closest('.catcard');if(c){e.preventDefault();catGo(c)}});
 function initEvFilter(){var box=document.getElementById('ev-filters');if(!box)return;var grid=document.getElementById('ev-grid'),count=document.getElementById('ev-count');
- function apply(f){var n=0,tot=0;grid.querySelectorAll('.card[data-g],.card[data-past]').forEach(function(c){var isP=c.hasAttribute('data-past');if(f==='past'){tot++;c.hidden=!isP;if(isP)n++;return}if(isP){c.hidden=true;return}tot++;var show=f==='all'||c.getAttribute('data-g')===f;c.hidden=!show;if(show)n++});count.textContent=f==='past'?n+' past events (still listed so you can look back)':'Showing '+n+' of '+tot+' events'}
+ function apply(f){var n=0,tot=0;grid.querySelectorAll('.card[data-g],.card[data-past]').forEach(function(c){var isP=c.hasAttribute('data-past');if(f==='past'){tot++;c.hidden=!isP;if(isP)n++;return}if(isP){c.hidden=true;return}tot++;var show=f==='all'||c.getAttribute('data-g')===f;c.hidden=!show;if(show)n++});count.textContent=f==='past'?n+' past events':'Showing '+n+' of '+tot+' events'}
  box.addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;box.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});apply(b.getAttribute('data-f'))});apply('all')}
 function initShop(){
  var grid=document.getElementById('shop-grid'),count=document.getElementById('shop-count'),filter='all';
