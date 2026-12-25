@@ -163,6 +163,12 @@ def main():
     scripts = [m for m in re.finditer(r'<script>(.*?)</script>', src, re.S)]
     big_js = max(scripts, key=lambda m: len(m.group(1)))
     js = big_js.group(1)
+    # seasonal add-ons kept in their own files (src/snow.css, src/snow.js)
+    import os
+    for _f, _k in (('src/snow.css', 'css'), ('src/snow.js', 'js')):
+        if os.path.exists(_f):
+            if _k == 'css': css += '\n' + open(_f).read()
+            else: js += '\n' + open(_f).read()
 
     # ---- external JS / CSS -------------------------------------------------
     js_out = re.sub("'(" + DATA_RE + ")'", lambda m: "(ROOT+'assets/img/%s')" % save_img(m.group(1)), js)
