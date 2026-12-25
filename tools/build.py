@@ -231,7 +231,7 @@ def main():
     tabitems['shopping'] = [{
         'title': x['name'], 'tag': x['tag'], 'meta': x['area'] + (' \u00b7 ' + x['hours'] if x['hours'] else ''),
         'text': x['text'], 'stores': x['stores'], 'addr': x['addr'], 'href': '', 'cta': '',
-        'links': [['Open in Maps \u2192', 'https://www.google.com/maps/search/?api=1&query=' + x['q'].replace(' ', '+')]] + x['links'],
+        'links': ([] if any(('google.com/maps' in l[1] or 'maps.app' in l[1]) for l in x['links']) else [['Open in Maps \u2192', 'https://www.google.com/maps/search/?api=1&query=' + x['q'].replace(' ', '+')]]) + x['links'],
         'img': x['img'], 'imgAlt': x['imgAlt'], 'body': [], 'blogUrl': '', 'slug': None} for x in shops]
 
     labels = {r['id']: r['label'] for r in gc['routes']}
