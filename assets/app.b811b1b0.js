@@ -1236,17 +1236,17 @@ var h=document.querySelector('header.top');h?h.parentNode.insertBefore(b,h):docu
 (function again(){var t=new Date(Date.now()+19800000),next=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+1)-19800000;
 setTimeout(function(){var s=b.querySelector('span');if(s)s.textContent=bmsg();again()},Math.max(1000,next-Date.now()+500))})()}
 function Game(h){
-var cv=el('canvas','gc-cv'),x=cv.getContext('2d'),hint=el('div','gc-hint','Drag along the snow to roll a snowball. Stack three for a snowman ☃'),
+var P,R=[],cv=el('canvas','gc-cv'),x=cv.getContext('2d'),hint=el('div','gc-hint','Drag along the snow to roll a snowball. Stack three for a snowman ☃'),
 W=0,H=0,dpr=Math.min(devicePixelRatio||1,2),G,F=[],balls=this.balls=[],raf=0,run=false,vis=true,CAP=36,ZONE=150,drag=null,self=this;
 cv.setAttribute('aria-hidden','true');hint.setAttribute('aria-hidden','true');
 if(getComputedStyle(h).position==='static')h.style.position='relative';
 h.appendChild(cv);h.appendChild(hint);
 function size(){var nw=h.clientWidth,nh=h.clientHeight;if(!nw||!nh)return;var og=G,ow=W;W=nw;H=nh;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
-G=new Float32Array(W);for(var i=0;i<W;i++)G[i]=og&&ow?og[Math.min(ow-1,Math.round(i*ow/W))]:14+5*Math.sin(i/37);
+G=new Float32Array(W);P=new Float32Array(W);for(var i=0;i<W;i++)G[i]=og&&ow?og[Math.min(ow-1,Math.round(i*ow/W))]:14+5*Math.sin(i/37);
 var k=Math.min(90,Math.round(W/12));while(F.length<k)F.push(mk(true));F.length=k;
 balls.forEach(function(b){b.x=Math.min(W-b.r,Math.max(b.r,b.x))})}
 function mk(init){return{x:Math.random()*W,y:init?Math.random()*H:-8,r:Math.random()*2.2+.8,v:Math.random()*.8+.5,s:Math.random()*6.28,w:Math.random()*.7+.3}}
-function land(i){i=Math.max(0,Math.min(W-1,Math.round(i)));for(var j=-3;j<=3;j++){var k=i+j;if(k>=0&&k<W)G[k]=Math.min(CAP,G[k]+(4-Math.abs(j))*.3)}}
+function land(i,y){i=Math.max(0,Math.min(W-1,Math.round(i)));R.push({x:i,t:0});for(var j=-3;j<=3;j++){var k=i+j;if(k>=0&&k<W)P[k]+=(4-Math.abs(j))*.3}}
 function place(b){while(b.kid){b.kid.x=b.x;b.kid.y=b.y-b.r-b.kid.r*.82;b=b.kid}}
 function chainOf(b){var c=[];while(b){c.push(b);b=b.kid}return c}
 function base(b){while(b.par)b=b.par;return b}
@@ -1261,15 +1261,17 @@ circle(b);
 if(L===1){x.strokeStyle='rgba(27,31,36,.28)';x.lineWidth=2;x.beginPath();x.arc(b.x,b.y,b.r*.6,b.a||0,(b.a||0)+2.2);x.stroke()}
 if(L>=2&&i===L-1){var e=Math.max(1.6,b.r*.1);dot(b.x-b.r*.32,b.y-b.r*.2,e,'#1b1f24');dot(b.x+b.r*.32,b.y-b.r*.2,e,'#1b1f24');
 x.fillStyle='#ef8a2b';x.beginPath();x.moveTo(b.x,b.y-b.r*.02);x.lineTo(b.x+b.r*.85,b.y+b.r*.18);x.lineTo(b.x,b.y+b.r*.3);x.closePath();x.fill();
-for(var s=-2;s<=2;s++)dot(b.x+s*b.r*.2,b.y+b.r*.5+Math.abs(s)*b.r*.05,Math.max(1.1,b.r*.055),'#1b1f24')}
+x.strokeStyle='#1b1f24';x.lineWidth=Math.max(1.5,b.r*.075);x.lineCap='round';x.beginPath();x.arc(b.x,b.y+b.r*.12,b.r*.42,.18*Math.PI,.82*Math.PI);x.stroke()}
 if(L>=2&&i===L-2){for(var t=0;t<3;t++)dot(b.x,b.y-b.r*.35+t*b.r*.38,Math.max(1.6,b.r*.1),'#1b1f24')}
 if(L>=3&&i===L-1){x.fillStyle='#1b1f24';x.fillRect(b.x-b.r*.95,b.y-b.r*.82,b.r*1.9,Math.max(3,b.r*.16));x.fillRect(b.x-b.r*.55,b.y-b.r*1.55,b.r*1.1,b.r*.78);x.fillStyle='#d8402f';x.fillRect(b.x-b.r*.55,b.y-b.r*1.0,b.r*1.1,Math.max(2,b.r*.14))}}}
 function tick(){if(!h.isConnected){stop();return}x.clearRect(0,0,W,H);
 if(vis){x.fillStyle='rgba(255,255,255,.9)';x.beginPath();for(var i=0;i<F.length;i++){var f=F[i];f.y+=f.v;f.s+=.012;f.x+=Math.sin(f.s)*f.w;
-var gx=Math.max(0,Math.min(W-1,Math.round(f.x)));if(f.y>=H-G[gx]-1){land(f.x);F[i]=mk(false)}else if(f.x<-10||f.x>W+10){F[i]=mk(false)}else{x.moveTo(f.x+f.r,f.y);x.arc(f.x,f.y,f.r,0,6.283)}}x.fill()}
+var gx=Math.max(0,Math.min(W-1,Math.round(f.x)));if(f.y>=H-G[gx]-1){land(f.x,f.y);F[i]=mk(false)}else if(f.x<-10||f.x>W+10){F[i]=mk(false)}else{x.moveTo(f.x+f.r,f.y);x.arc(f.x,f.y,f.r,0,6.283)}}x.fill()}
+for(var u=0;u<W;u++){if(P[u]>.002){var add=P[u]*.06;P[u]-=add;G[u]=Math.min(CAP,G[u]+add);if(G[u]>=CAP)P[u]=0}}
 x.beginPath();x.moveTo(0,H);for(var j=0;j<W;j+=2)x.lineTo(j,H-G[j]);x.lineTo(W,H-G[W-1]);x.lineTo(W,H);x.closePath();var gr=x.createLinearGradient(0,H-CAP,0,H);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#dcebf6');x.fillStyle=gr;x.fill();
 x.strokeStyle='rgba(27,31,36,.55)';x.lineWidth=2;x.beginPath();x.moveTo(0,H-G[0]);for(var k=2;k<W;k+=2)x.lineTo(k,H-G[k]);x.stroke();
-var seen=[];balls.forEach(function(b){if(!b.par)drawChain(chainOf(b))});
+x.fillStyle='#fff';for(var r=R.length-1;r>=0;r--){var q2=R[r];q2.t++;if(q2.t>50){R.splice(r,1);continue}x.globalAlpha=1-q2.t/50;x.beginPath();x.arc(q2.x,H-G[q2.x]+1,2.2-q2.t*.02,0,6.283);x.fill()}x.globalAlpha=1;
+balls.forEach(function(b){if(!b.par)drawChain(chainOf(b))});
 raf=requestAnimationFrame(tick)}
 function start(){if(!run&&on){run=true;raf=requestAnimationFrame(tick)}}
 function stop(){run=false;cancelAnimationFrame(raf)}
@@ -1283,8 +1285,9 @@ h.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e),px=Mat
 if(drag.mode==='move'){var b=drag.b;b.x=Math.max(b.r,Math.min(W-b.r,p[0]-drag.ox));b.y=Math.min(H-b.r,p[1]-drag.oy);place(b);return}
 var dx=Math.abs(px-drag.lx);drag.lx=px;if(!dx)return;var gi=Math.round(px),g=G[gi],b=drag.b;
 if(!b){if(g<1.2)return;b=drag.b={x:px,y:H-4,r:4,a:0,par:null,kid:null};balls.push(b)}
-b.x=px;b.a+=dx/Math.max(b.r,4);if(g>1.2&&b.r<34){var nr=Math.sqrt(b.r*b.r+Math.min(dx,12)*2.4);b.r=Math.min(34,nr)}
-b.y=H-b.r;var rr=Math.round(b.r);for(var i=-rr;i<=rr;i++){var k=gi+i;if(k>=0&&k<W)G[k]=Math.max(0,G[k]-Math.min(dx,12)*.22*(1-Math.abs(i)/(rr+1)))}});
+b.x=px;b.a+=dx/Math.max(b.r,4);var rr=Math.max(4,Math.round(b.r)),rem=0;
+for(var i=-rr;i<=rr;i++){var k=gi+i;if(k>=0&&k<W){var f=Math.abs(i)<=rr*.8?1:.5,t=G[k]*f;G[k]-=t;rem+=t}}
+b.d=(b.d||0)+dx;if(b.r<34)b.r=Math.max(b.r,Math.min(34,5+b.d*.07,Math.sqrt(b.r*b.r+rem*.6)));b.y=H-b.r});
 function end(e){if(!drag)return;var b=drag.b;drag=null;h.style.userSelect='';h.style.webkitUserSelect='';
 if(b){if(b.r<9){var i=balls.indexOf(b);if(i>-1)balls.splice(i,1)}else stack(b)}sync()}
 h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
