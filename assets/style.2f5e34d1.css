@@ -444,7 +444,7 @@ footer .social a:hover,footer .social a:focus-visible{background:var(--paper);co
   .hero .grid,.form-grid{grid-template-columns:minmax(0,1fr)}
   .logo-wrap{width:min(78%,320px)}
   .logo-wrap .stk.nazar-logo{--s:54px!important;left:-8px!important;top:-12px!important}
-  .logo-wrap .stk.santa-logo{--s:104px!important;left:-48px!important;top:-38px!important}
+  .logo-wrap .stk.santa-logo{--s:128px!important;left:-56px!important;top:-34px!important}
   .logo-card{box-shadow:8px 8px 0 var(--ink)}
   .phero .stk{--s:64px!important}
   .phero .stk.d2{display:none}
