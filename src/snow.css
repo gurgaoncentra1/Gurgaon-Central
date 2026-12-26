@@ -23,3 +23,4 @@ body:has(#tipnudge:not([hidden])) #gc-ctl{bottom:84px}
 @media(max-width:700px){.gc-xmas .map-wrap::before{background-size:30px 36px,26px 31px,20px 20px,18px 18px,18px 18px}}
 
 .stk.santa-logo{display:none}.gc-xmas .stk.nazar-logo{display:none}.gc-xmas .stk.santa-logo{display:block}
+.logo-wrap .stk.santa-logo{filter:drop-shadow(2px 4px 3px rgba(20,20,20,.38));z-index:3}

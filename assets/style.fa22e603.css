@@ -444,7 +444,7 @@ footer .social a:hover,footer .social a:focus-visible{background:var(--paper);co
   .hero .grid,.form-grid{grid-template-columns:minmax(0,1fr)}
   .logo-wrap{width:min(78%,320px)}
   .logo-wrap .stk.nazar-logo{--s:54px!important;left:-8px!important;top:-12px!important}
-  .logo-wrap .stk.santa-logo{--s:92px!important;left:-20px!important;top:-26px!important}
+  .logo-wrap .stk.santa-logo{--s:104px!important;left:-48px!important;top:-38px!important}
   .logo-card{box-shadow:8px 8px 0 var(--ink)}
   .phero .stk{--s:64px!important}
   .phero .stk.d2{display:none}
@@ -485,3 +485,4 @@ body:has(#tipnudge:not([hidden])) #gc-ctl{bottom:84px}
 @media(max-width:700px){.gc-xmas .map-wrap::before{background-size:30px 36px,26px 31px,20px 20px,18px 18px,18px 18px}}
 
 .stk.santa-logo{display:none}.gc-xmas .stk.nazar-logo{display:none}.gc-xmas .stk.santa-logo{display:block}
+.logo-wrap .stk.santa-logo{filter:drop-shadow(2px 4px 3px rgba(20,20,20,.38));z-index:3}
