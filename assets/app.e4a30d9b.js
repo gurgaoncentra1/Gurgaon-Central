@@ -89,10 +89,12 @@ var SK={
  kite:function(){return Pg('50,6 82,36 50,80 18,36',T)+Pg('50,6 82,36 50,36',C)+Ln('M50 6V80M18 36H82')+Ln('M50 80q-12 8 0 14t0 4')},
  marigold:function(){var o='',i;for(i=0;i<10;i++)o+='<ellipse cx="50" cy="24" rx="11" ry="19" fill="'+(i%2?S:C)+'"'+st+' transform="rotate('+(i*36)+' 50 50)"/>';return o+Ci(50,50,12,L)},
  mango:function(){return Pa('M30 44Q38 14 66 20Q92 34 80 66Q66 94 40 84Q14 72 30 44Z',S)+Pa('M62 22Q70 6 88 10Q82 26 62 22Z',TD)+Ln('M42 40q10 -8 20 0',L)},
+ santa:function(){return '<defs><linearGradient id="gcHatR" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#a80f0f"/><stop offset=".45" stop-color="#d3201c"/><stop offset="1" stop-color="#c21712"/></linearGradient></defs><g transform="translate(6 0) scale(1.24)"><path d="M41 9C31 1 12 0 4 14C-1 26 2 40 6 47C8 51 9 53 9 54C11 50 12 44 11 38L41 20Z" fill="url(#gcHatR)" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/><path d="M7 31C12 20 18 16 24 14C30 11 36 10 41 10L46 14L44 18C34 22 22 30 12 42C9 40 7 36 7 31Z" fill="#fff" stroke="#1b1f24" stroke-width="2" stroke-linejoin="round"/><g fill="#fff" stroke="#1b1f24" stroke-width="1.6"><circle cx="44" cy="13" r="3.6"/><circle cx="39" cy="20" r="3.2"/><circle cx="32" cy="25" r="3.4"/><circle cx="25" cy="31" r="3.4"/><circle cx="19" cy="37" r="3.4"/><circle cx="13" cy="43" r="3.4"/><circle cx="8" cy="37" r="3"/></g><path d="M7 31C12 20 18 16 24 14C30 11 36 10 41 10L46 14L44 18C34 22 22 30 12 42C9 40 7 36 7 31Z" fill="#fff"/><circle cx="10" cy="58" r="8.5" fill="#fff" stroke="#1b1f24" stroke-width="2"/></g>'},
  nazar:function(){return Ci(50,50,44,N)+Ci(50,50,32,P)+Ci(50,50,20,T)+Ci(50,50,9,I)},
  shades:function(){return '<rect x="6" y="34" width="40" height="32" rx="14" fill="'+I+'"'+st+'/><rect x="54" y="34" width="40" height="32" rx="14" fill="'+I+'"'+st+'/>'+Ln('M46 44Q50 38 54 44')+Ln('M14 44L22 40',P)+Ln('M62 44L70 40',P)},
  sparkle:function(){return Pa('M50 4L60 40L96 50L60 60L50 96L40 60L4 50L40 40Z',L)}
 };
+function xmasOn(){var d=new Date(Date.now()+19800000),m=d.getUTCMonth()+1,n=d.getUTCDate();return (m===12&&n>=18)||(m===1&&n<=5)}
 function stk(kind,cls,style){return '<svg class="stk'+(cls?' '+cls:'')+'" viewBox="0 0 100 100" aria-hidden="true" style="'+(style||'')+'">'+SK[kind]()+'</svg>'}
 function helplines(){var H=[['112','Police'],['1091','Women’s helpline'],['1095','Traffic helpline'],['1930','Cyber crime helpline']];return '<section class="wrap section"><h2 class="sub">Helplines</h2><p class="lede">Save these before you need them. Tap a number to call.</p><ul class="helps">'+H.map(function(h){return '<li><a href="tel:'+h[0]+'" aria-label="Call '+h[1]+' on '+h[0]+'"><span class="hn">'+h[0]+'</span><span class="hl">'+h[1]+'</span></a></li>'}).join('')+'</ul></section>'}
 function pack(){var rot=[-6,5,-4,6,-5,4,-6,5,-3,6,-5,4,-4,5];
@@ -335,7 +337,7 @@ home:function(){
  '<div class="wrap grid"><div><span class="sticker">City guide · Delhi NCR</span><h1>Gurgaon, but make it main character.</h1><span class="hand">गुरुग्राम · the guru\'s city</span><p class="sub">Malls and flea markets, campus lore and hidden stepwells, garba nights and pottery wheels. Your guide to the real Gurgaon.</p>'+
  '<div class="cta-row"><a class="btn" href="#map-section">Explore places</a><a class="btn light" href="#plan">Plan a Day</a></div>'+
  '<div class="stickers"><span class="sticker">Cocktail capital of India</span><span class="sticker alt">Part of Delhi NCR</span><span class="sticker">Old bazaars + glass towers</span></div></div>'+
- '<div class="logo-wrap"><div class="logo-card"><img src="'+LOGO+'" alt="Gurgaon Central logo: a hand-drawn auto-rickshaw with the name in bold lettering"></div>'+stk('nazar','deco bob nazar-logo','left:-30px;top:-36px;--s:96px;--r:-14deg')+stk('shades','deco','right:-26px;bottom:-30px;--s:104px;--r:12deg')+'</div></div></section>'+
+ '<div class="logo-wrap"><div class="logo-card"><img src="'+LOGO+'" alt="Gurgaon Central logo: a hand-drawn auto-rickshaw with the name in bold lettering"></div>'+stk(xmasOn()?'santa':'nazar','deco bob nazar-logo','left:-30px;top:-36px;--s:96px;--r:-14deg')+stk('shades','deco','right:-26px;bottom:-30px;--s:104px;--r:12deg')+'</div></div></section>'+
  mapSection()+'<section class="wrap mood"><h2>What\'s the mood today?</h2><div class="moods"><a href="#food">I\'m hungry</a><a href="#shopping">I need a glow-up</a><a href="#gems">I need to touch grass</a><a href="#gems">Show me something nobody posts</a><a href="#quests">I want a side quest</a><a href="#education">Study era</a><a href="#events">What\'s happening?</a></div></section>'+
  '<section class="wrap section"><h2 class="sub">Sidequests</h2><div class="tiles">'+tiles+'</div></section>'+blogSection()+pack()+helplines()+tipSection()},
 shopping:function(){return page('shopping','<ul class="chips" id="shop-filters" aria-label="Filter shopping places"><li><button class="chip-btn" type="button" data-f="all" aria-pressed="true">All</button></li><li><button class="chip-btn" type="button" data-f="mall" aria-pressed="false">Malls &amp; indoor</button></li><li><button class="chip-btn" type="button" data-f="open" aria-pressed="false">Open-air &amp; flea</button></li><li><button class="chip-btn" type="button" data-f="bazaar" aria-pressed="false">Bazaars &amp; daily needs</button></li></ul><p class="shop-count" id="shop-count" aria-live="polite"></p><div class="cards" id="shop-grid"></div><p class="note">The badge shows if a place is open right now in Indian Standard Time. Timings are as listed for each place, and shops inside may keep different hours.</p>')},
@@ -1250,7 +1252,7 @@ function land(i,y){i=Math.max(0,Math.min(W-1,Math.round(i)));R.push({x:i,t:0});f
 function place(b){while(b.kid){b.kid.x=b.x;b.kid.y=b.y-b.r-b.kid.r*.82;b=b.kid}}
 function chainOf(b){var c=[];while(b){c.push(b);b=b.kid}return c}
 function base(b){while(b.par)b=b.par;return b}
-function hit(px,py){var best=null;for(var i=0;i<balls.length;i++){var b=balls[i],dx=px-b.x,dy=py-b.y;if(dx*dx+dy*dy<=b.r*b.r&&(!best||b.r<best.r))best=b}return best}
+function hit(px,py,sl){sl=sl||0;var best=null,bd=1e9;for(var i=0;i<balls.length;i++){var b=balls[i],dx=px-b.x,dy=py-b.y,d=Math.sqrt(dx*dx+dy*dy);if(d<=b.r+sl){var sc=d-b.r*(b.kid?0:.5);if(sc<bd){bd=sc;best=b}}}return best}
 function stack(b){var best=null;for(var i=0;i<balls.length;i++){var o=balls[i];if(o===b||o.kid||base(o)===b)continue;if(o.r>b.r*1.12&&Math.abs(b.x-o.x)<o.r*.9&&(!best||o.y<best.y))best=o}
 if(best){b.par=best;best.kid=b;b.x=best.x;place(best)}else{b.y=H-b.r;place(b)}}
 function circle(b){var g=x.createRadialGradient(b.x-b.r*.35,b.y-b.r*.4,b.r*.1,b.x,b.y,b.r);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d6e6f2');x.save();x.shadowColor='rgba(8,50,70,.28)';x.shadowBlur=7;x.shadowOffsetY=2;x.fillStyle=g;x.beginPath();x.arc(b.x,b.y,b.r,0,6.283);x.fill();x.restore()}
@@ -1261,7 +1263,12 @@ circle(b);
 if(L===1){x.strokeStyle='rgba(27,31,36,.28)';x.lineWidth=2;x.beginPath();x.arc(b.x,b.y,b.r*.6,b.a||0,(b.a||0)+2.2);x.stroke()}
 if(L>=2&&i===L-1){var e=Math.max(1.6,b.r*.1);dot(b.x-b.r*.32,b.y-b.r*.2,e,'#1b1f24');dot(b.x+b.r*.32,b.y-b.r*.2,e,'#1b1f24');
 x.fillStyle='#ef8a2b';x.beginPath();x.moveTo(b.x,b.y-b.r*.02);x.lineTo(b.x+b.r*.85,b.y+b.r*.18);x.lineTo(b.x,b.y+b.r*.3);x.closePath();x.fill();
+<<<<<<< HEAD
 for(var q=0;q<7;q++){var an=(.17+.66*q/6)*Math.PI;dot(b.x+Math.cos(an)*b.r*.44,b.y+b.r*.1+Math.sin(an)*b.r*.44,Math.max(1.4,b.r*(.058+.012*(q%3))),q%2?'#2b2f35':'#444b53')}}
+=======
+var pr=Math.max(1.7,b.r*.095),R0=b.r*.44;for(var t=0;t<5;t++){var an=(.2+t*.15)*Math.PI,px=b.x+Math.cos(an)*R0,py=b.y+b.r*.12+Math.sin(an)*R0;
+x.fillStyle=t%2?'#454a52':'#33373d';x.beginPath();x.ellipse(px,py,pr*(1+(t%3)*.12),pr*.82,an-1.57,0,6.283);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(px-pr*.3,py-pr*.3,pr*.28,0,6.283);x.fill()}}
+>>>>>>> claude/pebble-smile
 if(L>=2&&i===L-2){for(var t=0;t<3;t++)dot(b.x,b.y-b.r*.35+t*b.r*.38,Math.max(1.6,b.r*.1),'#1b1f24')}
 if(L>=3&&i===L-1){x.fillStyle='#1b1f24';x.fillRect(b.x-b.r*.95,b.y-b.r*.82,b.r*1.9,Math.max(3,b.r*.16));x.fillRect(b.x-b.r*.55,b.y-b.r*1.55,b.r*1.1,b.r*.78);x.fillStyle='#d8402f';x.fillRect(b.x-b.r*.55,b.y-b.r*1.0,b.r*1.1,Math.max(2,b.r*.14))}}}
 function tick(){if(!h.isConnected){stop();return}x.clearRect(0,0,W,H);
@@ -1277,8 +1284,8 @@ function start(){if(!run&&on){run=true;raf=requestAnimationFrame(tick)}}
 function stop(){run=false;cancelAnimationFrame(raf)}
 this.show=function(v){cv.style.display=v?'':'none';hint.style.display=v?'':'none';v?start():stop()};
 function pos(e){var r=h.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-h.addEventListener('pointerdown',function(e){if(!on||e.button>0||e.target.closest('a,button,input,select,textarea,.sticker'))return;var p=pos(e),b=hit(p[0],p[1]);
-if(b){if(b.par){b.par.kid=null;b.par=null}drag={mode:'move',b:b,ox:p[0]-b.x,oy:p[1]-b.y}}
+h.addEventListener('pointerdown',function(e){if(!on||e.button>0||e.target.closest('a,button,input,select,textarea,.sticker'))return;var p=pos(e),tch=e.pointerType==='touch',b=hit(p[0],p[1],tch?14:0);
+if(b){if(b.par){b.par.kid=null;b.par=null}drag={mode:'move',b:b,ox:p[0]-b.x,oy:p[1]-b.y+(tch?18:0)}}
 else if(p[1]>H-ZONE){drag={mode:'roll',b:null,lx:p[0],dist:0}}else return;
 hint.style.opacity=0;try{h.setPointerCapture(e.pointerId)}catch(_){}h.style.userSelect='none';h.style.webkitUserSelect='none';e.preventDefault()});
 h.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e),px=Math.max(0,Math.min(W-1,p[0]));
@@ -1290,6 +1297,8 @@ for(var i=-rr;i<=rr;i++){var k=gi+i;if(k>=0&&k<W){var f=Math.abs(i)<=rr*.8?1:.5,
 b.d=(b.d||0)+dx;if(b.r<34)b.r=Math.max(b.r,Math.min(34,5+b.d*.07,Math.sqrt(b.r*b.r+rem*.6)));b.y=H-b.r});
 function end(e){if(!drag)return;var b=drag.b;drag=null;h.style.userSelect='';h.style.webkitUserSelect='';
 if(b){if(b.r<9){var i=balls.indexOf(b);if(i>-1)balls.splice(i,1)}else stack(b)}sync()}
+h.addEventListener('touchstart',function(e){if(!on||!e.touches.length||e.target.closest('a,button,input,select,textarea,.sticker'))return;var t=e.touches[0],r=h.getBoundingClientRect(),px=t.clientX-r.left,py=t.clientY-r.top;
+if(hit(px,py,14)||(py>H-ZONE&&G[Math.max(0,Math.min(W-1,Math.round(px)))]>1.2))e.preventDefault()},{passive:false});
 h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
 if('ResizeObserver' in window)new ResizeObserver(size).observe(h);else addEventListener('resize',size);
 if('IntersectionObserver' in window)new IntersectionObserver(function(en){vis=en[0].isIntersecting;vis?start():stop()}).observe(h);
