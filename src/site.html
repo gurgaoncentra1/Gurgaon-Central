@@ -451,6 +451,7 @@ footer .social a:hover,footer .social a:focus-visible{background:var(--paper);co
   .hero .grid,.form-grid{grid-template-columns:minmax(0,1fr)}
   .logo-wrap{width:min(78%,320px)}
   .logo-wrap .stk.nazar-logo{--s:54px!important;left:-8px!important;top:-12px!important}
+  .logo-wrap .stk.santa-logo{--s:54px!important;left:-8px!important;top:-12px!important}
   .logo-card{box-shadow:8px 8px 0 var(--ink)}
   .phero .stk{--s:64px!important}
   .phero .stk.d2{display:none}
@@ -577,6 +578,7 @@ var SK={
  kite:function(){return Pg('50,6 82,36 50,80 18,36',T)+Pg('50,6 82,36 50,36',C)+Ln('M50 6V80M18 36H82')+Ln('M50 80q-12 8 0 14t0 4')},
  marigold:function(){var o='',i;for(i=0;i<10;i++)o+='<ellipse cx="50" cy="24" rx="11" ry="19" fill="'+(i%2?S:C)+'"'+st+' transform="rotate('+(i*36)+' 50 50)"/>';return o+Ci(50,50,12,L)},
  mango:function(){return Pa('M30 44Q38 14 66 20Q92 34 80 66Q66 94 40 84Q14 72 30 44Z',S)+Pa('M62 22Q70 6 88 10Q82 26 62 22Z',TD)+Ln('M42 40q10 -8 20 0',L)},
+ santa:function(){return Pa('M18 72Q20 22 56 18Q58 40 84 72Z','#d8402f')+Pa('M56 18Q74 22 80 46Q72 34 56 18Z','#b02d20')+R(10,68,80,18,'#fffdf7',9)+Ci(62,14,10,'#fffdf7')+Cn(30,77,2,'#d9d2c3')+Cn(50,77,2,'#d9d2c3')+Cn(70,77,2,'#d9d2c3')},
  nazar:function(){return Ci(50,50,44,N)+Ci(50,50,32,P)+Ci(50,50,20,T)+Ci(50,50,9,I)},
  shades:function(){return '<rect x="6" y="34" width="40" height="32" rx="14" fill="'+I+'"'+st+'/><rect x="54" y="34" width="40" height="32" rx="14" fill="'+I+'"'+st+'/>'+Ln('M46 44Q50 38 54 44')+Ln('M14 44L22 40',P)+Ln('M62 44L70 40',P)},
  sparkle:function(){return Pa('M50 4L60 40L96 50L60 60L50 96L40 60L4 50L40 40Z',L)}
@@ -823,7 +825,7 @@ home:function(){
  '<div class="wrap grid"><div><span class="sticker">City guide · Delhi NCR</span><h1>Gurgaon, but make it main character.</h1><span class="hand">गुरुग्राम · the guru\'s city</span><p class="sub">Malls and flea markets, campus lore and hidden stepwells, garba nights and pottery wheels. Your guide to the real Gurgaon.</p>'+
  '<div class="cta-row"><a class="btn" href="#map-section">Explore places</a><a class="btn light" href="#plan">Plan a Day</a></div>'+
  '<div class="stickers"><span class="sticker">Cocktail capital of India</span><span class="sticker alt">Part of Delhi NCR</span><span class="sticker">Old bazaars + glass towers</span></div></div>'+
- '<div class="logo-wrap"><div class="logo-card"><img src="'+LOGO+'" alt="Gurgaon Central logo: a hand-drawn auto-rickshaw with the name in bold lettering"></div>'+stk('nazar','deco bob nazar-logo','left:-30px;top:-36px;--s:96px;--r:-14deg')+stk('shades','deco','right:-26px;bottom:-30px;--s:104px;--r:12deg')+'</div></div></section>'+
+ '<div class="logo-wrap"><div class="logo-card"><img src="'+LOGO+'" alt="Gurgaon Central logo: a hand-drawn auto-rickshaw with the name in bold lettering"></div>'+stk('nazar','deco bob nazar-logo','left:-30px;top:-36px;--s:96px;--r:-14deg')+stk('santa','deco bob santa-logo','left:-30px;top:-36px;--s:96px;--r:-14deg')+stk('shades','deco','right:-26px;bottom:-30px;--s:104px;--r:12deg')+'</div></div></section>'+
  mapSection()+'<section class="wrap mood"><h2>What\'s the mood today?</h2><div class="moods"><a href="#food">I\'m hungry</a><a href="#shopping">I need a glow-up</a><a href="#gems">I need to touch grass</a><a href="#gems">Show me something nobody posts</a><a href="#quests">I want a side quest</a><a href="#education">Study era</a><a href="#events">What\'s happening?</a></div></section>'+
  '<section class="wrap section"><h2 class="sub">Sidequests</h2><div class="tiles">'+tiles+'</div></section>'+blogSection()+pack()+helplines()+tipSection()},
 shopping:function(){return page('shopping','<ul class="chips" id="shop-filters" aria-label="Filter shopping places"><li><button class="chip-btn" type="button" data-f="all" aria-pressed="true">All</button></li><li><button class="chip-btn" type="button" data-f="mall" aria-pressed="false">Malls &amp; indoor</button></li><li><button class="chip-btn" type="button" data-f="open" aria-pressed="false">Open-air &amp; flea</button></li><li><button class="chip-btn" type="button" data-f="bazaar" aria-pressed="false">Bazaars &amp; daily needs</button></li></ul><p class="shop-count" id="shop-count" aria-live="polite"></p><div class="cards" id="shop-grid"></div><p class="note">The badge shows if a place is open right now in Indian Standard Time. Timings are as listed for each place, and shops inside may keep different hours.</p>')},
