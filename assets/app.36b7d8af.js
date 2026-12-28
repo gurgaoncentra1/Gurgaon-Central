@@ -656,9 +656,9 @@ function initMap(){
  var st={z:1,x:0,y:0},minZ=.5,maxZ=3.2,ready=false,touched=false,cur=null,moved=false,anim=0,curArea=null,autoArea=false,flt='all';
  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function vs(){return {w:mv.clientWidth,h:mv.clientHeight}}
- function lim(){var v=vs();minZ=Math.max(v.w/CW(),v.h/CH());maxZ=Math.max(3.2,minZ*3)}
+ function lim(){var v=vs();minZ=Math.max(v.w/CW(),v.h/CH())*.9;maxZ=Math.max(3.2,minZ*3)}
  function clampZ(z){return Math.min(maxZ,Math.max(minZ,z))}
- function clampXY(s){var v=vs(),iw=CW()*s.z,ih=CH()*s.z;s.x=Math.min(0,Math.max(v.w-iw,s.x));s.y=Math.min(0,Math.max(v.h-ih,s.y))}
+ function clampXY(s){var v=vs(),iw=CW()*s.z,ih=CH()*s.z;s.x=iw<=v.w?(v.w-iw)/2:Math.min(0,Math.max(v.w-iw,s.x));s.y=ih<=v.h?(v.h-ih)/2:Math.min(0,Math.max(v.h-ih,s.y))}
  function apply(){stage.style.transform='translate('+st.x.toFixed(2)+'px,'+st.y.toFixed(2)+'px) scale('+st.z.toFixed(4)+')';stage.style.setProperty('--inv',(1/st.z).toFixed(4));stage.classList.toggle('lbl',st.z>=minZ*1.6)}
  function go(t,instant){clampXY(t);cancelAnimationFrame(anim);
   if(instant||reduce){st.z=t.z;st.x=t.x;st.y=t.y;apply();return}
@@ -667,7 +667,7 @@ function initMap(){
  function zoomAt(f,cx,cy,instant){var nz=clampZ(st.z*f),r=nz/st.z;go({z:nz,x:cx-(cx-st.x)*r,y:cy-(cy-st.y)*r},instant)}
  function fit(instant){lim();var xs=[],ys=[];PINS.forEach(function(p){var q=pinXY(p);xs.push(q.x);ys.push(q.y)});
   var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys),v=vs();
-  var z=clampZ(Math.min(v.w/(x1-x0+220),v.h/(y1-y0+260)));
+  var z=clampZ(Math.max(Math.min(v.w/(x1-x0+220),v.h/(y1-y0+260)),minZ/.9*.995));
   go({z:z,x:v.w/2-(x0+x1)/2*z,y:v.h/2-(y0+y1)/2*z},instant)}
  function focusOn(q){var v=vs(),z=clampZ(Math.max(st.z,Math.min(maxZ,minZ*2.2)));go({z:z,x:v.w/2-q.x*z,y:v.h*.62-q.y*z})}
  function relayout(){lim();if(!ready){fit(true);ready=true;return}if(!touched){fit(true);return}st.z=clampZ(st.z);clampXY(st);apply()}
